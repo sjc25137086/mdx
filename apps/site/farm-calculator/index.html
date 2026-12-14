@@ -12,6 +12,13 @@
 summary{cursor:pointer}
 @media(max-width:850px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){header,main{padding:12px}.panel{padding:12px}.field select{padding:8px 4px;font-size:13px}}
+.crop-table small{display:block;color:var(--soft);font-weight:400}
+.crop-table td:first-child,.crop-table th:first-child{position:sticky;left:0;background:var(--card);box-shadow:1px 0 var(--line)}
+.crop-table th:first-child{background:#f7f1e7}
+.field select:disabled{background:var(--bg);color:var(--soft)}
+.controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:780px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -19,21 +26,26 @@ summary{cursor:pointer}
 <main><section class="panel" aria-label="农场收益计算器"><div class="controls">
 <div class="field"><label for="land">土地等级</label><select id="land"></select></div>
 <div class="field"><label for="access">账号类型</label><select id="access"><option value="normal">普通账号</option><option value="member">会员账号</option></select></div>
+<div class="field"><label for="plot">地块类型</label><select id="plot"><option value="plain">普通土地</option><option value="black">会员黑土地 ×1.5</option></select></div>
+<div class="field"><label for="boost">允许加速的时段</label><select id="boost"><option value="auto">日间与晚间择优</option><option value="day">仅日间择优</option><option value="night">仅晚间择优</option><option value="off">不使用加速卡</option></select></div>
 <div class="field"><label for="wait">收获等待上限</label><select id="wait"><option value="auto">自动择优</option><option value="180">180 秒</option><option value="60">60 秒</option></select></div>
-<div class="field"><label for="period">列表时段</label><select id="period"><option value="day">日间种植（全部作物）</option><option value="night">晚间种植（跨到 06:00）</option></select></div></div><div id="recommendation" class="recommendation" aria-live="polite"></div><p class="note">下表按单块地每分钟净收益排序，已扣种子成本，双倍另扣 15 经验。晚间列表搭配推荐日间作物和切换时间，仅列出实际生长不超过 12 小时、成熟不早于次日 06:00 的作物。切换列表时段不影响全天推荐。</p><div class="table-wrap"><table class="crop-table"><thead><tr><th>作物</th><th>类型</th><th>实际种植时间</th><th>普通净收益/分钟</th><th>双倍净收益/分钟</th><th>最佳净收益/分钟</th><th>建议</th></tr></thead><tbody id="crop-list"></tbody></table></div></section></main>
+<div class="field"><label for="period">列表时段</label><select id="period"><option value="day">日间种植（全部作物）</option><option value="night">晚间种植（跨到 06:00）</option></select></div></div><div id="recommendation" class="recommendation" aria-live="polite"></div><p class="note" id="rules"></p>
+<div class="table-wrap"><table class="crop-table"><thead id="head"></thead><tbody id="crop-list"></tbody></table></div></section></main>
 <footer>魔道轩小屋 · 农场收益计算</footer>
 <script>
 const rows=`barley|大麦|常驻|normal|25|;oat|燕麦|常驻|normal|40|;rye|黑麦|常驻|normal|60|;sorghum|高粱|常驻|normal|90|;buckwheat|荞麦|常驻|fine|120|;corn|玉米|常驻|normal|60|;carrot|胡萝卜|常驻|normal|30|;cabbage|卷心菜|常驻|normal|45|;tomato|番茄|常驻|normal|60|;cucumber|黄瓜|常驻|normal|75|;pepper|辣椒|常驻|normal|90|;eggplant|茄子|常驻|normal|105|;pea|豌豆|常驻|normal|90|;celery|芹菜|常驻|normal|100|;potato|土豆|常驻|normal|120|;onion|洋葱|常驻|normal|150|;bean|豆角|常驻|normal|135|;pumpkin|南瓜|常驻|fine|180|;broccoli|西兰花|常驻|fine|210|;cauliflower|花椰菜|常驻|fine|240|;asparagus|芦笋|常驻|fine|270|;artichoke|洋蓟|常驻|rare|360|;strawberry|草莓|常驻|normal|45|;grape|葡萄|常驻|normal|120|;watermelon|西瓜|常驻|normal|150|;melon|甜瓜|常驻|fine|180|;apple|苹果|常驻|normal|240|;pear|梨|常驻|normal|210|;cherry|樱桃|常驻|fine|195|;peach|桃子|常驻|fine|270|;lemon|柠檬|常驻|fine|300|;orange|橙子|常驻|fine|330|;banana|香蕉|常驻|fine|360|;mango|芒果|常驻|rare|390|;pineapple|菠萝|常驻|rare|420|;coconut|椰子|常驻|rare|480|;pomegranate|石榴|常驻|rare|450|;dragon_fruit|火龙果|常驻|rare|540|;sunflower|向日葵|常驻|normal|60|;tulip|郁金香|常驻|normal|90|;daisy|雏菊|常驻|normal|75|;carnation|康乃馨|常驻|normal|120|;rose|玫瑰|常驻|fine|150|;lily|百合|常驻|fine|180|;lavender|薰衣草|常驻|fine|210|;jasmine|茉莉|常驻|fine|240|;peony|牡丹|常驻|rare|330|;orchid|兰花|常驻|rare|360|;lotus|莲花|常驻|rare|420|;sakura|樱花|常驻|rare|480|;blue_rose|蓝玫瑰|常驻|legend|600|;ginseng|人参|常驻|rare|720|;saffron|藏红花|常驻|rare|600|;truffle|松露|常驻|legend|900|;golden_wheat|金麦|常驻|rare|120|;star_fruit|杨桃|常驻|rare|480|;snow_pear|雪梨|常驻|rare|540|;ice_flower|冰晶花|常驻|legend|660|;moon_grass|月光草|常驻|legend|840|;phoenix_fruit|凤凰果|常驻|legend|960|;dragon_pearl|龙珠果|常驻|legend|1080|;eternal_bloom|永恒之花|常驻|legend|1200|;quinoa|藜麦|会员|legend|120|15;acai|巴西莓|会员|legend|90|22;vanilla|香荚兰|会员|legend|120|26;matsutake|松茸|会员|legend|240|41;black_truffle|黑松露|会员|legend|420|65;ghost_orchid|幽灵兰|会员|legend|600|88;kadupul|昙花|会员|legend|840|120;rafflesia|大王花|会员|legend|900|71;cordyceps|冬虫夏草|会员|legend|2880|200;tian_shan_snow|天山雪莲|会员|legend|1080|151;christmas_snowbell_carrot|雪铃胡萝卜|活动|normal|240|41;christmas_holly_star_blossom|冬青星花|活动|fine|360|57;christmas_golden_bell_pumpkin|金铃南瓜|活动|fine|480|73;christmas_dragon_lantern_lily|龙灯铃兰|活动|rare|720|104;christmas_dragon_song_fruit|龙吟圣果|活动|legend|1080|151`.split(';').map(v=>{const [id,name,type,rarity,growth,fixed]=v.split('|');return{id,name,type,rarity,growth:+growth,fixed:fixed?+fixed:null}});
 const mult={normal:1,fine:1.15,rare:1.35,legend:1.6},soil=[[0,0],[.02,.02],[.035,.04],[.05,.06],[.07,.09],[.09,.12],[.11,.16],[.14,.21],[.18,.27]];const $=id=>document.getElementById(id);for(let i=1;i<=9;i++)$('land').add(new Option(`Lv${i}`,i));
-function crops(level, member) {
+function crops(level, member, black) {
   const [reduce, bonus] = soil[level-1];
   return rows.filter(c => member || c.type !== '会员').map(c => {
     const base = c.fixed ?? Math.max(2, Math.round(Math.max(2, Math.round(10*(c.growth/60)**.6))*mult[c.rarity]));
     const seed = Math.max(1, Math.round(base*.48));
     const minutes = c.growth*(1-reduce);
-    const harvest = base*(1+bonus);
+    const harvest = base*(1+bonus)*(black ? 1.5 : 1);
     const normal = harvest-seed, doubled = 2*harvest-seed-15;
-    return {...c, minutes, normal, doubled, best:Math.max(normal,doubled)/minutes};
+    const both = black ? null : {mode:'加速＋双倍', net:doubled-20, minutes:Math.max(0,minutes-60)};
+    const standard = normal>doubled ? {mode:'普通',net:normal} : {mode:'双倍',net:doubled};
+    return {...c, minutes, normal, doubled, both, standard:{...standard,minutes}};
   });
 }
 const minute=60000;
@@ -47,7 +59,7 @@ function overnight(crop,start) {
   return mature >= (1440+360)*minute && Math.round(crop.minutes*minute) <= 12*60*minute;
 }
 const delaysFor=wait=>[.5,wait/120+.6,wait/60+1];
-function simulate(day, night, start, delay, mode) {
+function simulate(day, night, start, delay) {
   // Time in milliseconds keeps midnight and switch boundaries exact.
   const cycle=1440*minute, morning=390*minute, end=60*cycle+morning;
   const dayGrowth=Math.round(day.minutes*minute);
@@ -67,73 +79,107 @@ function simulate(day, night, start, delay, mode) {
     if (time<=end) evening ? nights++ : days++;
   }
   if (plantedNights<59) return null;
-  return {profit:days*day[mode]+nights*night[mode], days, nights};
+  return {profit:days*day.net+nights*night.net, days, nights};
 }
-function recommend(items, wait) {
-  let best=null;
+// 普通和双倍的时间相同，只需保留净收益较高者。加速改变周期，单独模拟。
+function choices(c, allow) {
+  return [c.standard, ...(allow && c.both && c.both.minutes>0 ? [c.both] : [])]
+    .map(v=>({...v,name:c.name,rate:v.net/v.minutes}));
+}
+function recommend(items, wait, allowDay, allowNight) {
   const delays=delaysFor(wait);
-  for (const mode of ['doubled','normal']) {
-    const available=items.filter(c=>c[mode]>0);
-    for(const day of available) {
-      const start=eveningStart(day.minutes);
-      if(start===null) continue;
-      for(const night of available.filter(c=>overnight(c,start))) {
-          // At least 59 night plantings imply 58–60 completed nights.
-          // Ignoring delays and idle time gives an upper bound on profit.
-          const dayRate=day[mode]/day.minutes;
-          const extra=night[mode]-night.minutes*dayRate;
-          const upper=60*1440*dayRate+Math.max(58*extra,60*extra);
-          if(best && 3*upper<best.profit-1e-8) continue;
-          let profit=0, days=0, nights=0;
-          for(const delay of delays) {
-            const result=simulate(day,night,start,delay,mode);
-            if(!result) { profit=0; break; }
-            profit+=result.profit;
-            days+=result.days;
-            nights+=result.nights;
-          }
-          if(profit>0 && (!best || profit>best.profit+1e-8))
-            best={day,night,start,mode,profit,days,nights,daily:profit/180,wait};
+  const candidates=allow=>items.flatMap(c=>choices(c,allow)).filter(c=>c.net>0).sort((a,b)=>b.rate-a.rate);
+  const nightsList=candidates(allowNight);
+  let best=null;
+  for(const day of candidates(allowDay)) {
+    const start=eveningStart(day.minutes);
+    if(start===null) continue;
+    for(const night of nightsList) {
+      if(!overnight(night,start)) continue;
+      // 每批晚间作物占用日间时间，最多完成 60 晚，至少 58 晚。
+      const extra=night.net-night.minutes*day.rate;
+      const upper=60*1440*day.rate+Math.max(58*extra,60*extra);
+      if(best && 3*upper<best.profit-1e-8) continue;
+      let profit=0,days=0,nights=0;
+      for(const delay of delays) {
+        const result=simulate(day,night,start,delay);
+        if(!result) { profit=0; break; }
+        profit+=result.profit;
+        days+=result.days;
+        nights+=result.nights;
       }
+      if(profit>0 && (!best || profit>best.profit+1e-8))
+        best={day,night,start,profit,days,nights,daily:profit/180,wait};
     }
   }
   return best;
 }
 function renderPlan(plan) {
   if(!plan) return '没有符合跨夜条件的盈利组合';
-  const {day,night,start,mode,daily,days,nights}=plan;
+  const {day,night,start,daily,days,nights}=plan;
   const clock=Math.floor(start/60)+':'+String(start%60).padStart(2,'0');
   return `<h2>全天最优组合推荐 · 单块地 <span>日均净收益约 ${daily.toFixed(2)} 经验</span></h2>
     <div class="recommendation-grid">
-      <div class="recommendation-item"><strong>日间 · ${day.name}</strong><small>每批 ${day.minutes.toFixed(1)} 分钟</small><small>日均收获 ${(days/180).toFixed(2)} 批</small></div>
-      <div class="recommendation-item"><strong>晚间 · ${night.name}</strong><small>${clock} 起切换 · 每批 ${night.minutes.toFixed(1)} 分钟</small><small>60 天平均收获 ${(nights/3).toFixed(1)} 批</small></div>
+      <div class="recommendation-item"><strong>日间 · ${day.name} · ${day.mode}</strong><small>每批 ${day.minutes.toFixed(1)} 分钟</small><small>日均收获 ${(days/180).toFixed(2)} 批</small></div>
+      <div class="recommendation-item"><strong>晚间 · ${night.name} · ${night.mode}</strong><small>${clock} 起切换 · 每批 ${night.minutes.toFixed(1)} 分钟</small><small>60 天平均收获 ${(nights/3).toFixed(1)} 批</small></div>
     </div>
-    <small>收获等待上限 ${plan.wait} 秒 · 全程${mode==='doubled'?'使用双倍卡':'普通种植'} · 单块地 60 天预计净收益 ${(daily*60).toFixed(2)} 经验</small>
+    <small>收获等待上限 ${plan.wait} 秒 · 单块地 60 天预计净收益 ${(daily*60).toFixed(2)} 经验</small>
     <details><summary>模拟规则与估算范围</summary>
     从北京时间 06:30 空地开始估算，最晚 23:30 切换晚间作物。夜间作物最早 06:00 成熟，06:30 起才进入收获等待，日间作物不受此限制。<br>
-    从 23:50 倒推日间作物在当前土地上的生长时长，向下取整到分钟。切换早于 18:30 的方案不参与推荐。到点后下次补种改用晚间作物。<br>
-    三种延迟下均须至少安排 59 晚。晚间作物按土地减时后最多生长 12 小时，最早次日 06:00 成熟。晚熟占用的日间时间计入模拟。<br>
+    从 23:50 倒推日间作物用卡后的实际生长时长，向下取整到分钟。切换早于 18:30 的方案不参与推荐。到点后下次补种改用晚间作物。<br>
+    三种延迟下均须至少安排 59 晚。晚间作物按土地减时和用卡后最多生长 12 小时，最早次日 06:00 成熟。晚熟占用的日间时间计入模拟。<br>
     每批延迟分别按 30 秒、等待上限的一半加 36 秒、等待上限加 60 秒估算，三种结果取平均。</details>`;
 }
 function calc(){
-  const items=crops(+$('land').value,$('access').value==='member');
+  const member=$('access').value==='member';
+  if(!member) $('plot').value='plain';
+  $('plot').disabled=!member;
+  const black=member && $('plot').value==='black';
+  $('boost').disabled=black;
+  if(black && $('boost').value!=='off') {
+    $('boost').dataset.previous=$('boost').value;
+    $('boost').value='off';
+  } else if(!black && $('boost').dataset.previous) {
+    $('boost').value=$('boost').dataset.previous;
+    delete $('boost').dataset.previous;
+  }
+  const boost=$('boost').value;
+  const allowDay=!black && ['auto','day'].includes(boost);
+  const allowNight=!black && ['auto','night'].includes(boost);
+  const items=crops(+$('land').value,member,black);
   const waits=$('wait').value==='auto' ? [60,180] : [+$('wait').value];
-  const plan=waits.map(wait=>recommend(items,wait)).filter(Boolean).sort((a,b)=>b.daily-a.daily)[0];
+  const plan=waits.map(w=>recommend(items,w,allowDay,allowNight)).filter(Boolean).sort((a,b)=>b.daily-a.daily)[0];
   $('recommendation').innerHTML=renderPlan(plan);
   function table(){
-    const list=$('crop-list');
-    list.replaceChildren();
     const night=$('period').value==='night';
-    items.filter(c=>!night || (plan && overnight(c,plan.start) && delaysFor(plan.wait)
-      .every(delay=>simulate(plan.day,c,plan.start,delay,plan.mode)))).sort((a,b)=>b.best-a.best).forEach(c=>{
-      const {minutes,best}=c, normal=c.normal/minutes, doubleNet=c.doubled/minutes;
-      const tr=document.createElement('tr');tr.innerHTML=`<td>${c.name}</td><td><span class="tag">${c.type}</span></td><td>${minutes.toFixed(1)} 分钟</td><td class="${normal>=0?'positive':'negative'}">${normal.toFixed(3)}</td><td class="${doubleNet>=0?'positive':'negative'}">${doubleNet.toFixed(3)}</td><td class="${best>=0?'positive':'negative'}">${best.toFixed(3)}</td><td>${normal>=doubleNet?'普通':'双倍'}</td>`;list.append(tr);
-    });
+    const allow=night ? allowNight : allowDay;
+    $('rules').textContent='下表按单块地每分钟净经验排序，不计等待。全天推荐另计等待、晚间切换与跨夜空档。已扣种子和双倍卡（15 经验）费用。'+
+      (black?'会员黑土地收获 ×1.5，不能使用加速卡。':allow?'加速＋双倍共扣 35 经验，按种下即用、缩短 60 分钟计算。即时成熟只显示每批净收益，不参与加速排名。':'本时段不使用加速卡。')+
+      (night?' 仅显示能配合推荐日间方案的用卡方式，须在次日 06:00 或之后成熟，生长不超过 12 小时。':'');
+    $('head').innerHTML='<tr><th>作物</th><th>类型</th><th>原生长时间</th><th>普通/分</th><th>双倍/分</th>'+
+      (allow?'<th>加速＋双倍/分</th>':'')+'<th>最佳/分</th><th>建议</th></tr>';
+    const eligible=v=>!night || (plan && overnight(v,plan.start) && delaysFor(plan.wait).every(delay=>simulate(plan.day,v,plan.start,delay)));
+    const data=[];
+    for(const c of items){
+      const basic=eligible(c.standard), fast=allow && eligible(c.both);
+      if(!basic && !fast) continue;
+      const best=choices(c,fast).filter(v=>basic || v.mode==='加速＋双倍').sort((a,b)=>b.rate-a.rate)[0];
+      if(best) data.push({c,basic,fast,best});
+    }
+    const cell=(rate,extra='')=>rate===null?'<td>—</td>':`<td class="${rate>=0?'positive':'negative'}">${rate.toFixed(3)}${extra}</td>`;
+    $('crop-list').innerHTML=data.sort((a,b)=>b.best.rate-a.best.rate).map(({c,basic,fast,best})=>{
+      const b=c.both;
+      const accelerated=!fast?'<td>—</td>':b.minutes>0?cell(b.net/b.minutes,`<small>${b.minutes.toFixed(1)} 分钟</small>`):
+        `<td>即时成熟<small>${b.net.toFixed(2)} 经验/批</small></td>`;
+      return `<tr><td>${c.name}</td><td><span class="tag">${c.type}</span></td><td>${c.minutes.toFixed(1)} 分钟</td>`+
+        cell(basic?c.normal/c.minutes:null)+cell(basic?c.doubled/c.minutes:null)+(allow?accelerated:'')+
+        cell(best.rate)+`<td>${best.mode}</td></tr>`;
+    }).join('');
   }
   $('period').onchange=table;
   table();
 }
-$('land').onchange=$('access').onchange=$('wait').onchange=calc;
+for(const id of ['land','access','plot','boost','wait']) $(id).onchange=calc;
 $('land').value=5;
 calc();
 </script>
