@@ -145,6 +145,7 @@ function createApp(options = {}) {
     }
     await Promise.all([gallery.initialize(), resources.initialize()]);
     accounts.initialize();
+    await gallery.resumeRemovals(accounts);
     if (options.runFarmRunner ?? (require.main === module)) farmRunner.start();
   })();
   // 初始化错误由请求统一转成不可用；提前挂接拒绝处理，避免启动窗口触发未处理 Promise。
@@ -448,6 +449,25 @@ function createApp(options = {}) {
         } finally { uploads--; }
       }
       const photo = p.match(/^\/guides\/api\/admin\/gallery\/([a-f0-9-]{36})$/);
+      if (photo && method === 'DELETE') {
+        const id = photo[1];
+        requireEdit(auth(req, true, 'gallery').user, 'gallery', id);
+        const { version } = await body(req, 4096);
+        if (!Number.isSafeInteger(version) || version < 1) fail(400, '图片版本无效');
+        return await exclusive(async () => {
+          const current = gallery.get(id);
+          if (!current) fail(404, '图片不存在');
+          if (current.version !== version) fail(409, '图片已修改，请刷新后再删除');
+          const pathPart = '/guides/gallery-media/' + id;
+          const referenced = (await all()).some(article =>
+            [article.draft, article.live].some(content => content && JSON.stringify(content).includes(pathPart)));
+          requireEdit(auth(req, true, 'gallery').user, 'gallery', id);
+          if (referenced) fail(409, '图片正被文章或草稿引用，请先移除引用并更新发布版本');
+          const result = await gallery.remove(id, version, accounts);
+          if (!result) fail(409, '图片已变化，请刷新后再删除');
+          return json(res, 200, result);
+        });
+      }
       if (photo && method === 'PUT') {
         auth(req, true, 'gallery');
         const values = await body(req, 4096);

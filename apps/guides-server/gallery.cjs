@@ -15,6 +15,7 @@ function createGallery(dataDir) {
     await fs.mkdir(directory, { recursive: true, mode: 0o700 });
     db = new DatabaseSync(path.join(dataDir, 'gallery.sqlite'));
     db.exec(`PRAGMA busy_timeout = 5000;
+      CREATE TABLE IF NOT EXISTS pending_removals (id TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS photos (
         id TEXT PRIMARY KEY, title TEXT NOT NULL, mime TEXT NOT NULL,
         size INTEGER NOT NULL, position INTEGER NOT NULL, visible INTEGER NOT NULL,
@@ -33,6 +34,7 @@ function createGallery(dataDir) {
       .all(Number(admin)).map(view);
   }
   async function add({ title, mime, bytes, preview, id = randomUUID(), position = 100 }) {
+    if (db.prepare('SELECT 1 FROM pending_removals WHERE id = ?').get(id)) throw new Error('Image cleanup pending');
     const created = [];
     try {
       for (const [data, name] of [[bytes, file(id, false)], [preview, file(id, true)]]) {
@@ -54,6 +56,34 @@ function createGallery(dataDir) {
       .run(values.title, values.position, Number(values.visible), id, values.version);
     return result.changes ? view(get(id)) : null;
   }
+  // Commit the deletion and cleanup request together. A restart can resume interrupted cleanup.
+  async function cleanup(id, accounts) {
+    try {
+      accounts.releasePhoto(id);
+      for (const preview of [true, false]) await fs.rm(file(id, preview), { force: true });
+      db.prepare('DELETE FROM pending_removals WHERE id = ?').run(id);
+      return true;
+    } catch (error) {
+      console.error('图库文件待清理', id, error.code);
+      return false;
+    }
+  }
+  async function resumeRemovals(accounts) {
+    for (const { id } of db.prepare('SELECT id FROM pending_removals').all()) await cleanup(id, accounts);
+  }
+  async function remove(id, version, accounts) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = db.prepare('DELETE FROM photos WHERE id = ? AND version = ?').run(id, version);
+      if (!result.changes) { db.exec('ROLLBACK'); return null; }
+      db.prepare('INSERT INTO pending_removals VALUES (?)').run(id);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+    return { ok: true, cleanupPending: !await cleanup(id, accounts) };
+  }
   async function serve(req, res, row, preview) {
     const name = file(row.id, preview);
     const stat = await fs.stat(name);
@@ -65,6 +95,6 @@ function createGallery(dataDir) {
     res.on('close', () => stream.destroy());
     return stream.pipe(res);
   }
-  return { initialize, close: () => db?.close(), get, list, add, update, serve };
+  return { initialize, close: () => db?.close(), get, list, add, update, remove, resumeRemovals, serve };
 }
 module.exports = { createGallery, imageTypes, MAX_IMAGE_SIZE };

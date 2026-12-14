@@ -232,6 +232,9 @@ function createAccounts(dataDir) {
   const canViewAll = user => Number(user.scopes.farm === 'all');
   const ownerOf = (menu, id) => db.prepare('SELECT owner_id FROM content_owners WHERE menu = ? AND resource_id = ?')
     .get(menu, id)?.owner_id || owner.id;
+  function releasePhoto(id) {
+    db.prepare("DELETE FROM content_owners WHERE menu = 'gallery' AND resource_id = ?").run(id);
+  }
   function claim(menu, id, userId) {
     if (userId !== owner.id) db.prepare('INSERT INTO content_owners VALUES (?, ?, ?)').run(menu, id, userId);
   }
@@ -292,7 +295,7 @@ function createAccounts(dataDir) {
     saveUser, principal, setPassword, listFarms, farmDetail, farmPassword, saveFarm, setFarmEnabled, runnableFarms, recordFarmRun,
     recordFarmEconomy, updateFarmLandLevel,
     listProxies, hasProxy, upsertProxy, proxyConnections, markProxiesChecking, recordProxyHealth,
-    farmConnectionKey, ownerOf, claim };
+    farmConnectionKey, ownerOf, claim, releasePhoto };
 }
 
 module.exports = { createAccounts, OWNER_NAME, MENUS, beijingDateKey };

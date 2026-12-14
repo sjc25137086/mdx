@@ -110,6 +110,18 @@
 .admin-page .resource-admin-entry summary { cursor: pointer; }
 .admin-page .gallery-table-heading { background: #f8fafd; }
 .admin-page .gallery-item { border-color: #edf1f6; }
+.gallery-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.admin-page .gallery-actions button { padding: 7px 10px; white-space: nowrap; }
+.admin-page .gallery-actions .danger { color: #b42318; border-color: #f1c5bf; }
+.admin-page .gallery-actions .danger:hover { background: #fff1ef; }
+@media (min-width: 571px) {
+  .admin-page .gallery-table-heading, .admin-page .gallery-item {
+    grid-template-columns: 84px minmax(0, 1fr) 84px 72px 124px;
+  }
+}
+@media (max-width: 570px) {
+  .gallery-actions { grid-column: 2 / -1; }
+}
 .admin-page dialog { border: 1px solid #dbe4ef; border-radius: 12px; box-shadow: 0 24px 70px rgba(13, 30, 57, .24); }
 .admin-page dialog::backdrop { background: rgba(16, 31, 54, .55); }
 .admin-page dialog h2 { color: #233a5d; font-size: 21px; }

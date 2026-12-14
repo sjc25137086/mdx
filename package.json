@@ -4,7 +4,7 @@
   "private": true,
   "description": "魔道轩主站与联机游戏项目",
   "scripts": {
-    "test": "node tests/unit/test-nickname.cjs && node tests/unit/test-single-die.cjs && node tests/unit/test-sweep.cjs && node tests/unit/test-gomoku.cjs && node tests/unit/test-kof-relay.cjs && node tests/unit/test-kof-frame-pacing.cjs && node tests/unit/test-guides.cjs && node tests/unit/test-lottery.cjs && node tests/unit/test-xiangqi.cjs && node tests/unit/test-guides-password.cjs && node tests/unit/test-kof-session.cjs && node tests/unit/test-guides-table.cjs && node tests/unit/test-kof-local-keys.cjs",
+    "test": "node tests/unit/test-nickname.cjs && node tests/unit/test-single-die.cjs && node tests/unit/test-sweep.cjs && node tests/unit/test-gomoku.cjs && node tests/unit/test-kof-relay.cjs && node tests/unit/test-kof-frame-pacing.cjs && node tests/unit/test-guides.cjs && node tests/unit/test-lottery.cjs && node tests/unit/test-gallery-delete.cjs && node tests/unit/test-xiangqi.cjs && node tests/unit/test-guides-password.cjs && node tests/unit/test-kof-session.cjs && node tests/unit/test-guides-table.cjs && node tests/unit/test-kof-local-keys.cjs",
     "preview:dice": "python tools/preview-dice.py",
     "build:restore": "python scripts/build-restore.py",
     "preview:gomoku": "node tools/preview-gomoku.cjs",

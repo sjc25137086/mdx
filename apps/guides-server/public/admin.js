@@ -127,7 +127,24 @@ async function refreshGallery() {
     const visibilityLabel = el('label', undefined, 'gallery-visibility'); visibilityLabel.append(visible, el('span', '展示'));
     const saveButton = el('button', '保存'); saveButton.setAttribute('aria-label', `保存：${photo.title}`);
     if (photo.editable === false) for (const control of [title, order, visible, saveButton]) control.disabled = true;
-    form.append(thumbnail, titleLabel, orderLabel, visibilityLabel, saveButton);
+    const actions = el('div', undefined, 'gallery-actions');
+    actions.append(saveButton);
+    if (photo.editable !== false) {
+      const remove = el('button', '删除', 'danger');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', '删除图片：' + photo.title);
+      remove.onclick = () => {
+        if (!confirm('确定删除「' + photo.title + '」？原图和预览图将永久删除，已有图片链接将失效。')) return;
+        run(async () => {
+          const result = await write('admin/gallery/' + photo.id, 'DELETE', { version: photo.version });
+          form.remove();
+          if (!list.children.length) list.append(el('p', '还没有图片。', 'muted'));
+          message(result.cleanupPending ? '图片已移除，文件清理将在服务重启时重试' : '图片已删除');
+        });
+      };
+      actions.append(remove);
+    }
+    form.append(thumbnail, titleLabel, orderLabel, visibilityLabel, actions);
     form.onsubmit = event => { event.preventDefault(); run(async () => {
       await write(`admin/gallery/${photo.id}`, 'PUT', { title: title.value, position: order.valueAsNumber, visible: visible.checked, version: photo.version });
       await refreshGallery();
