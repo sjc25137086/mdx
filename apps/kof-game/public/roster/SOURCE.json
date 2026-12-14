@@ -1,0 +1,1145 @@
+{
+  "version": 11,
+  "kind": "classic-light",
+  "sources": [
+    {
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6"
+    },
+    {
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018"
+    },
+    {
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc"
+    },
+    {
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279"
+    }
+  ],
+  "adaptations": [
+    "UTF-8 text",
+    "case-correct file references",
+    "local common1_small.cns",
+    "standard 1000 life",
+    "AILevel-gated Kyo AI",
+    "standard Chizuru debug controller",
+    "readable HUD names"
+  ],
+  "files": [
+    {
+      "path": "chars/kyo_classic/Kyo.air",
+      "bytes": 133840,
+      "sha256": "82f7c54d0300a70e23811fce4cc6846389dca8eeb903eaf47d75bd0977a67ee4",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "Kyo.air"
+    },
+    {
+      "path": "chars/kyo_classic/Kyo.sff",
+      "bytes": 3235387,
+      "sha256": "c784bc4ec052bfdad0106807f7a27b2ef0b4692730ce34d8b7050f0a7646dd6a",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "Kyo.sff"
+    },
+    {
+      "path": "chars/kyo_classic/Kyo.snd",
+      "bytes": 4328744,
+      "sha256": "2316d0fc34fe50cf4d98647fa869cc636091714f3ba17c5ec043f9b411786c2d",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "Kyo.snd"
+    },
+    {
+      "path": "chars/kyo_classic/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "LICENSE"
+    },
+    {
+      "path": "chars/kyo_classic/act/act01.act",
+      "bytes": 768,
+      "sha256": "cb3e774df1323b528c4a4af70007cf7b530fb95fe7ae5b0966883cf7ca896896",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "act/act01.act"
+    },
+    {
+      "path": "chars/kyo_classic/act/act02.act",
+      "bytes": 768,
+      "sha256": "0de6e93bb11e7e1667c52184ee1f3b365b1cc276c51f20569cbb67e5d88810df",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "act/act02.act"
+    },
+    {
+      "path": "chars/kyo_classic/act/act03.act",
+      "bytes": 768,
+      "sha256": "273635a2ead13fe7c0bb278d3840efa4ba18dd7f74eafac0caadf728178e9e29",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "act/act03.act"
+    },
+    {
+      "path": "chars/kyo_classic/act/act04.act",
+      "bytes": 768,
+      "sha256": "ae399500347fc3d6af7f1bfc30c0bb5dfd11ebf7b7726bc176e670af4f39d4cf",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "act/act04.act"
+    },
+    {
+      "path": "chars/kyo_classic/act/act05.act",
+      "bytes": 768,
+      "sha256": "af3a601b998864259dae5322b0001dbe5d8f2ac5da23329664f3e98ba439cabb",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "act/act05.act"
+    },
+    {
+      "path": "chars/kyo_classic/act/act06.act",
+      "bytes": 768,
+      "sha256": "821a1744f7540542e90cf7eb12d69b300554fad1d05351e82c701d42b4dc4c4e",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "act/act06.act"
+    },
+    {
+      "path": "chars/kyo_classic/cmd/kyo.cmd",
+      "bytes": 35169,
+      "sha256": "ebfab57accab59682b13ff9fe905baa10088fb776dd0f9b5745efae937631a41",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "cmd/kyo.cmd"
+    },
+    {
+      "path": "chars/kyo_classic/cns/AI-3.cns",
+      "bytes": 14341,
+      "sha256": "597413ddb080e22298b9873ff287898d6c6d6c0986d751195fa2b2c596aa65dd",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "cns/AI-3.cns"
+    },
+    {
+      "path": "chars/kyo_classic/cns/common_kyo.cns",
+      "bytes": 74464,
+      "sha256": "852160f9be2919a527d3ff09aea9d91796d98e99c9fa4d2f980eb91f13331e23",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "cns/common_kyo.cns"
+    },
+    {
+      "path": "chars/kyo_classic/cns/helper.cns",
+      "bytes": 16825,
+      "sha256": "60ceb4208109c6d17bf80f106b469bc3c36ac1f58d72c48172bd1832d8cf571c",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "cns/helper.cns"
+    },
+    {
+      "path": "chars/kyo_classic/cns/kyo-2.cns",
+      "bytes": 5238,
+      "sha256": "16cf974952799396e3012ef751220f97689d6807c9cba634008be688a189f1d9",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "cns/kyo-2.cns"
+    },
+    {
+      "path": "chars/kyo_classic/cns/kyo-H.cns",
+      "bytes": 65000,
+      "sha256": "85fdc84362e940d2f373e5ff0d24cdff273ccb9acad8b015e9268d54512ca129",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "cns/kyo-H.cns"
+    },
+    {
+      "path": "chars/kyo_classic/cns/kyo-N.cns",
+      "bytes": 58779,
+      "sha256": "071e75626dbc14ff83ab0cf1c7f67d46544bc1f6332ecef9d5ae1bee6d806092",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "cns/kyo-N.cns"
+    },
+    {
+      "path": "chars/kyo_classic/cns/kyo-S.cns",
+      "bytes": 85079,
+      "sha256": "bb9a2f5dc41bfe19f7df8562ec9bbbcefa8abe6a3ed7a8cca24e99be64341e3e",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "cns/kyo-S.cns"
+    },
+    {
+      "path": "chars/kyo_classic/cns/kyo.cns",
+      "bytes": 1152,
+      "sha256": "35bed54d9f913ae77fc9af14bbcaf9c5eabff247ac81d0fb378452ee49d6ffca",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "cns/kyo.cns"
+    },
+    {
+      "path": "chars/kyo_classic/kyo.def",
+      "bytes": 643,
+      "sha256": "dc57cce728859b7ab372559a419bf4398eb8049dda864b057ac5874a714ffe61",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "kyo.def"
+    },
+    {
+      "path": "chars/kyo_classic/readme.txt",
+      "bytes": 366,
+      "sha256": "3304b2794bdd530e8e6233acfa81b544c4a641b22fa2185dd772e3b6aa39de51",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "readme.txt"
+    },
+    {
+      "path": "chars/kyo_classic/kyo_classic.def",
+      "bytes": 643,
+      "sha256": "dc57cce728859b7ab372559a419bf4398eb8049dda864b057ac5874a714ffe61",
+      "repository": "GDxU/mugen-kyo",
+      "commit": "fa8c7a8aae9e7aeb63584a83538ee750d3062bb6",
+      "sourcePath": "kyo.def"
+    },
+    {
+      "path": "chars/iori_classic/Iori_small.def",
+      "bytes": 932,
+      "sha256": "3de8750f4b36374d2931e4fa2bf0691f6b9f70fa7cf1717b40d991fdaa1cd433",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/Iori_small.def"
+    },
+    {
+      "path": "chars/iori_classic/ending.def",
+      "bytes": 25351,
+      "sha256": "dd92dd78b11a0f80a8d607fde27417cb82f69b1f22af6a849383a92cb30c0b91",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/ending.def"
+    },
+    {
+      "path": "chars/iori_classic/ending.sff",
+      "bytes": 310826,
+      "sha256": "fcfbc46edf81772e16362bc67eff2e76730bacff71230a2208f5f0590e922e09",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/ending.sff"
+    },
+    {
+      "path": "chars/iori_classic/history.txt",
+      "bytes": 693,
+      "sha256": "952ce178dff377c7077837a942d5499a30381ee4f04b35510d1a4a42ba6dd941",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/history.txt"
+    },
+    {
+      "path": "chars/iori_classic/intro.def",
+      "bytes": 18266,
+      "sha256": "3099c7d0853af20bd06ceb17b9be411889121c6679acb89e3d5678a94cdc560a",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/intro.def"
+    },
+    {
+      "path": "chars/iori_classic/intro.sff",
+      "bytes": 172846,
+      "sha256": "150a9b3dfef4dc81ecc74c32537e695442983a009f0cd85a42af5a1097f52765",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/intro.sff"
+    },
+    {
+      "path": "chars/iori_classic/iori.air",
+      "bytes": 73286,
+      "sha256": "504fd417aecffebc31422bd9b38a8492b5e468e48cf07945e22955fd0d9ff428",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/iori.air"
+    },
+    {
+      "path": "chars/iori_classic/iori.cmd",
+      "bytes": 37728,
+      "sha256": "238525949d62895d9950c11e90863f863d0bfb0abd59483e8f7344417896f823",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/iori.cmd"
+    },
+    {
+      "path": "chars/iori_classic/iori.cns",
+      "bytes": 126607,
+      "sha256": "1748090df3889f7b5da9875c2e7fa4922257da690e9540e679d3cb7b3f9ef6e9",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/iori.cns"
+    },
+    {
+      "path": "chars/iori_classic/iori.sff",
+      "bytes": 2191972,
+      "sha256": "0f39ed5833907d175fdeaa096ecb08396f7fdddf92198fab6b7f6ee1df75f109",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/iori.sff"
+    },
+    {
+      "path": "chars/iori_classic/ioria.cns",
+      "bytes": 16765,
+      "sha256": "1ada959a0006174360b129ab020e7ef60622f0498470084951ccc55a911ce95b",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/ioria.cns"
+    },
+    {
+      "path": "chars/iori_classic/iorib.cns",
+      "bytes": 46408,
+      "sha256": "26eccbf0d9e504788111df7b467f54f563911c775df873ef3314911335d3d357",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/iorib.cns"
+    },
+    {
+      "path": "chars/iori_classic/ioric.cns",
+      "bytes": 19878,
+      "sha256": "9071eabde2c8ae206fea0b2c89990fd4f6b0c5e013460d4ee6042db72a448cc2",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/ioric.cns"
+    },
+    {
+      "path": "chars/iori_classic/iorid.cns",
+      "bytes": 45129,
+      "sha256": "bdb6c656ccbbac7e36b6a6eed76755afa1a2e9b6d4154c475d859766675d3e2c",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/iorid.cns"
+    },
+    {
+      "path": "chars/iori_classic/iorimedai.cmd",
+      "bytes": 33551,
+      "sha256": "9d7b9c1444d6467e33551f532ceab95cd78f1d85742bca9dfb1e5d7c23016492",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/iorimedai.cmd"
+    },
+    {
+      "path": "chars/iori_classic/iorinoai.cmd",
+      "bytes": 24724,
+      "sha256": "13fda4a214c719b108b2b3f494194783fc0f634a2f21e57f8100925ef4ece7e4",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/iorinoai.cmd"
+    },
+    {
+      "path": "chars/iori_classic/pal1.act",
+      "bytes": 768,
+      "sha256": "a98a24ba0afa52f114dadb35479ed18b42f7232b8d11a0da175dfabfee859b06",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/pal1.act"
+    },
+    {
+      "path": "chars/iori_classic/pal2.act",
+      "bytes": 768,
+      "sha256": "2f7c8ef7db77a4e0ffbfb7cb8192b2dcb36ed1b98d2c406ac3514c0d62d90edf",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/pal2.act"
+    },
+    {
+      "path": "chars/iori_classic/pal3.act",
+      "bytes": 768,
+      "sha256": "52effe279c8815dda9fd03df39f6c6aa974134c490785f1002a0a76e74b9f468",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/pal3.act"
+    },
+    {
+      "path": "chars/iori_classic/pal4.act",
+      "bytes": 768,
+      "sha256": "313a3f8571cad1ac2e604cdfa18339549cdccf57c72ef89caafa0fa45f3505f7",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/pal4.act"
+    },
+    {
+      "path": "chars/iori_classic/pal5.act",
+      "bytes": 768,
+      "sha256": "37b9bfeb8f6a1189be58babd714aa7ed2446e2e3aa89638911855361d82097c0",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/pal5.act"
+    },
+    {
+      "path": "chars/iori_classic/pal6.act",
+      "bytes": 768,
+      "sha256": "17b35c7b071d109922552da8de676e7d5c4a5d4d0266c716543426947a910b54",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/pal6.act"
+    },
+    {
+      "path": "chars/iori_classic/readme.txt",
+      "bytes": 11942,
+      "sha256": "c44a5f749807377f0ca92345f3b56eb7cb504327b82ffab0ddc4592006709452",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/readme.txt"
+    },
+    {
+      "path": "chars/iori_classic/yagami.snd",
+      "bytes": 1477054,
+      "sha256": "3541d330f6433cc04fc2ba18d2c7a8201b61d24142eecdc921a41995e74f3651",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/yagami.snd"
+    },
+    {
+      "path": "chars/iori_classic/common1_small.cns",
+      "bytes": 39382,
+      "sha256": "c5d1d264af776ab1c2684a2a1185ab97779e40ec37ef2756e92be192efd22cf0",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/data/common1_small.cns"
+    },
+    {
+      "path": "chars/iori_classic/iori_classic.def",
+      "bytes": 932,
+      "sha256": "3de8750f4b36374d2931e4fa2bf0691f6b9f70fa7cf1717b40d991fdaa1cd433",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Iori_small/Iori_small.def"
+    },
+    {
+      "path": "chars/benimaru_classic/2001-04.txt",
+      "bytes": 2827,
+      "sha256": "87630a29c1f447406979ea902927e0de9f96ac52a66da1add7a19c63d597f930",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/2001-04.txt"
+    },
+    {
+      "path": "chars/benimaru_classic/2002.txt",
+      "bytes": 3272,
+      "sha256": "ab15ac6455a3274daa20221c0a3ad7433ad0ca3d600371598c9ed9e31058db14",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/2002.txt"
+    },
+    {
+      "path": "chars/benimaru_classic/beni2ka.act",
+      "bytes": 768,
+      "sha256": "1f417e1866279e964c69c45734014973eeab4d86400ff5492a1725a219af8e12",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni2ka.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni2kb.act",
+      "bytes": 768,
+      "sha256": "f43ea9d17dd3ac4ae7862edf49db3f58b178fdc911a9e1729e71443c2972ef29",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni2kb.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni94d.act",
+      "bytes": 768,
+      "sha256": "28ad237667117a294d22aacfa61a8796dfa2c3262a9d5a5358860ac347e64aeb",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni94d.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni95d.act",
+      "bytes": 768,
+      "sha256": "46a4bffcdbb4f22a59fd9f252c0a714715c02173fa8eef97c915c5c930caff1c",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni95d.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni96d.act",
+      "bytes": 768,
+      "sha256": "a36c743fe5e85f63f4c21752a57e624532c389da423db0ef32ae5ce7db9ed9d6",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni96d.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni97d.act",
+      "bytes": 768,
+      "sha256": "01722ad10efcfc572f4ce7ffe628bfaf878d3c440bf92291eee20d8550594123",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni97d.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni98b.act",
+      "bytes": 768,
+      "sha256": "07128911add313935788997d00a325a96643d2de1b0712859c283045f7ebbca8",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni98b.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni98c.act",
+      "bytes": 768,
+      "sha256": "d2db1e4e3542abf1a8395fd4deb9da3f99f747f0bd0610e4d4814e449fd8a665",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni98c.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni98d.act",
+      "bytes": 768,
+      "sha256": "e742b1d50ab28af7414c5643907741865a55526ea62d0856fac5c32984ee7b36",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni98d.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni99a.act",
+      "bytes": 768,
+      "sha256": "68442879134a087f32a0bbe6756427a5fe101e10b14ba69939c7c62319814ca8",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni99a.act"
+    },
+    {
+      "path": "chars/benimaru_classic/beni99d.act",
+      "bytes": 768,
+      "sha256": "fb3c13a7faefd807152dcecb7a7f4f9cd91052b5689d5dfaf9181b645e8adf9e",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beni99d.act"
+    },
+    {
+      "path": "chars/benimaru_classic/benimaru.air",
+      "bytes": 83177,
+      "sha256": "3ee67cf5f25a89491b15390975421d991068942d8e3c5d55c7fb49d91a8a6975",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimaru.air"
+    },
+    {
+      "path": "chars/benimaru_classic/benimaru.cmd",
+      "bytes": 35916,
+      "sha256": "af9e0be33812ff9bf53102cc491752cb03390353996e585d5e2a2dd85ce23682",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimaru.cmd"
+    },
+    {
+      "path": "chars/benimaru_classic/benimaru.cns",
+      "bytes": 182717,
+      "sha256": "d8cfe14a0bc6a2fe29fd7a5e3820b132f3ea7c6cd6e5f3584a1a56fb547392cc",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimaru.cns"
+    },
+    {
+      "path": "chars/benimaru_classic/benimaru.sff",
+      "bytes": 1855921,
+      "sha256": "ff78e74df75ae0d5ba15bd5ba104bd04cb9f5b5489a0b3ed0bfcb89f42184eca",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimaru.sff"
+    },
+    {
+      "path": "chars/benimaru_classic/benimaru.snd",
+      "bytes": 1938860,
+      "sha256": "6f04845384a958035810197cd7013dbd43a5326974709499fb2794baa46f1c29",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimaru.snd"
+    },
+    {
+      "path": "chars/benimaru_classic/benimaru_small.def",
+      "bytes": 1455,
+      "sha256": "a34cf7725b26becee81382a300d1e4307e7223b798279b3607f6906210d3b3b4",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimaru_small.def"
+    },
+    {
+      "path": "chars/benimaru_classic/benimarua.cns",
+      "bytes": 41004,
+      "sha256": "7e988f4e180f43b92699c87efa54bb8d18e65710b261cff3d9e866aa1d17dc38",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimarua.cns"
+    },
+    {
+      "path": "chars/benimaru_classic/benimarub.cns",
+      "bytes": 11548,
+      "sha256": "b902877f62785f738bb9f5592710ac3655b65704179131febff2aec1822578a7",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimarub.cns"
+    },
+    {
+      "path": "chars/benimaru_classic/benimarux.def",
+      "bytes": 1446,
+      "sha256": "d18741e27e8fd899b88c89072156a817ae22d2f82a0531e63a88f03b0a065cbb",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimarux.def"
+    },
+    {
+      "path": "chars/benimaru_classic/benimedai.cmd",
+      "bytes": 30096,
+      "sha256": "6a1ec05f0794089ccd6e379eab6e53d090d3d6d4fc8a7672287c0f8b38aba513",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimedai.cmd"
+    },
+    {
+      "path": "chars/benimaru_classic/beninoai.cmd",
+      "bytes": 24606,
+      "sha256": "cf2008588e68a1043cbcd21918156149a8a1757087d103c6f2907a4367cb0bc2",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/beninoai.cmd"
+    },
+    {
+      "path": "chars/benimaru_classic/extra.act",
+      "bytes": 768,
+      "sha256": "0f06bbf01a16cc5bc95b04156b941da0fbe0e8fce02f65947872cd3f1a065811",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/extra.act"
+    },
+    {
+      "path": "chars/benimaru_classic/readme.txt",
+      "bytes": 6343,
+      "sha256": "2dabaef0bc5e516b57e30e54c080e95c759d540d487e795c3b3d8d5f5d339898",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/readme.txt"
+    },
+    {
+      "path": "chars/benimaru_classic/update.txt",
+      "bytes": 3274,
+      "sha256": "ec8003376b7b47a5b620b6021a0c856ad084e923ef16af77ace4ad6c74c53070",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/update.txt"
+    },
+    {
+      "path": "chars/benimaru_classic/benimaru_classic.def",
+      "bytes": 1446,
+      "sha256": "d18741e27e8fd899b88c89072156a817ae22d2f82a0531e63a88f03b0a065cbb",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/benimaru_small/benimarux.def"
+    },
+    {
+      "path": "chars/chizuru_classic/98.act",
+      "bytes": 768,
+      "sha256": "3c6abdfa1958a6cd03cc402d55decf90decb405bcb8ed769d4cddff50e85212f",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/98.act"
+    },
+    {
+      "path": "chars/chizuru_classic/AIdocumentation.txt",
+      "bytes": 752,
+      "sha256": "144424c5f7d5581c2f28910166399a0f3fa0fcbea1dcc037d038fcd2c6fd071c",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/AIdocumentation.txt"
+    },
+    {
+      "path": "chars/chizuru_classic/Chizuru_small.def",
+      "bytes": 1418,
+      "sha256": "bdcc6185d72ad18b7df17f5a96a4828c3ee5aae8f23bdecae9aeba5d3605fb37",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/Chizuru_small.def"
+    },
+    {
+      "path": "chars/chizuru_classic/Noai.cmd",
+      "bytes": 28094,
+      "sha256": "80d9e3f60915be974005c72635cff50ccd47cd1388e978876c32c5e4570cf3b7",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/Noai.cmd"
+    },
+    {
+      "path": "chars/chizuru_classic/README.TXT",
+      "bytes": 7402,
+      "sha256": "2d2c3cb924987d909bb045765cd200e13fa7b9f13c181a123c934146a0586242",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/README.TXT"
+    },
+    {
+      "path": "chars/chizuru_classic/berde.act",
+      "bytes": 768,
+      "sha256": "b4382516811b9521265306dfc8f98554c1e0b7c1db8225899bfe308679057c12",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/berde.act"
+    },
+    {
+      "path": "chars/chizuru_classic/bughaw.act",
+      "bytes": 768,
+      "sha256": "f2ede8ae788845bdd974a8b538dcfd443d1f667b7f72bd9e7db9d4cb22798b3d",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/bughaw.act"
+    },
+    {
+      "path": "chars/chizuru_classic/chizuru.act",
+      "bytes": 768,
+      "sha256": "6294ec246b42d60c33792455b3cf0871c5b3d13809a3fe5011fa9a890d6dc213",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/chizuru.act"
+    },
+    {
+      "path": "chars/chizuru_classic/dugo.act",
+      "bytes": 768,
+      "sha256": "fc3ef0d338af155a54e6984973f0a5efb0f11b410d2beb172b80ebc5828d96ff",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/dugo.act"
+    },
+    {
+      "path": "chars/chizuru_classic/ending.def",
+      "bytes": 10799,
+      "sha256": "de431a6dd7e368b282e8040b5a18da7a8579bcc3b874cfdbe8bb337ad4016830",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/ending.def"
+    },
+    {
+      "path": "chars/chizuru_classic/ending.sff",
+      "bytes": 324841,
+      "sha256": "34ef12ba8663d86be5e834fa0c281e740420762d935f19cea3afc76b79f78d11",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/ending.sff"
+    },
+    {
+      "path": "chars/chizuru_classic/fenk.act",
+      "bytes": 768,
+      "sha256": "dd331154b2cdd1381d40832e17afa2ca4c987ff21a2bf2d9a6d645ae67308d2c",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/fenk.act"
+    },
+    {
+      "path": "chars/chizuru_classic/ginto.act",
+      "bytes": 768,
+      "sha256": "b531ba0ca9302dbb9b9cc8454e305a2155ec54dbafd8f32918c2bcf8c93aa862",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/ginto.act"
+    },
+    {
+      "path": "chars/chizuru_classic/intro.def",
+      "bytes": 5830,
+      "sha256": "2d0215138328a0d9254a50b2817b7a47930b54ceced2fdf70bcd558e936d6668",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/intro.def"
+    },
+    {
+      "path": "chars/chizuru_classic/intro.sff",
+      "bytes": 126559,
+      "sha256": "6f678946bcc133f0e9098379cda3208a2ce62bb3333abc9be290d04c558af96e",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/intro.sff"
+    },
+    {
+      "path": "chars/chizuru_classic/itim.act",
+      "bytes": 768,
+      "sha256": "179a4f7412424d7264e2d3212e2b7845e371f2ff8e5b29c6ba371fa93bafdb97",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/itim.act"
+    },
+    {
+      "path": "chars/chizuru_classic/kagura.air",
+      "bytes": 122377,
+      "sha256": "24eea5df6bc6b4a6ccfd3504b94d10a524d69c218ea9da56a0bb79004a6976ee",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/kagura.air"
+    },
+    {
+      "path": "chars/chizuru_classic/kagura.cmd",
+      "bytes": 48188,
+      "sha256": "a03b45ed708558e16b32debaeaf080e99a50a8d96ea86a81667df44fd9cabc87",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/kagura.cmd"
+    },
+    {
+      "path": "chars/chizuru_classic/kagura.cns",
+      "bytes": 74426,
+      "sha256": "75fcd37d4f53a96e69adb31867618e941fcc2cfc825167ac052e97529dec1176",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/kagura.cns"
+    },
+    {
+      "path": "chars/chizuru_classic/kagura.sff",
+      "bytes": 2285983,
+      "sha256": "4546dc1c5cc7e97289181c84d2eca3a384939975699f2a3160bf7298da044134",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/kagura.sff"
+    },
+    {
+      "path": "chars/chizuru_classic/kagura.snd",
+      "bytes": 860456,
+      "sha256": "e5647e186a3da931af122dcc0b5c901f338adbcfa4c2398d05f6fbd2cca8257f",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/kagura.snd"
+    },
+    {
+      "path": "chars/chizuru_classic/king.cns",
+      "bytes": 2829,
+      "sha256": "583cfb8caf819f859ab07f86d08e1c1224ceae6ab609b05af2657c613f6f1bf4",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/king.cns"
+    },
+    {
+      "path": "chars/chizuru_classic/mai.cns",
+      "bytes": 2828,
+      "sha256": "cd722f91712b07e3b6801b7a8482b692c0424c8ac2dbe1fb41c49f72c0ab21cd",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/mai.cns"
+    },
+    {
+      "path": "chars/chizuru_classic/mediumai.cmd",
+      "bytes": 35648,
+      "sha256": "b9ef8398dcddbc00aa96661d8bcaf21a6163d4c4083940be6945c518d5a0fdf7",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/mediumai.cmd"
+    },
+    {
+      "path": "chars/chizuru_classic/specials1.cns",
+      "bytes": 24022,
+      "sha256": "ae794530ad88b802b8ee33a186cd3ca3240bc66191e4153a54f4d387b8c9e372",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/specials1.cns"
+    },
+    {
+      "path": "chars/chizuru_classic/specials2.cns",
+      "bytes": 23051,
+      "sha256": "cfe05730de8789675eac5d3848533f92303687f683b9bb4c903d50355f565471",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/specials2.cns"
+    },
+    {
+      "path": "chars/chizuru_classic/supers1.cns",
+      "bytes": 7000,
+      "sha256": "6101679006ff7b532b08415431dc7d7ee84afc92d4cab64bc9893f8ab490cc53",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/supers1.cns"
+    },
+    {
+      "path": "chars/chizuru_classic/supers2.cns",
+      "bytes": 10078,
+      "sha256": "4980ae5f07461bbe84eb79bf589495dc3ecbec0e33eec4f464e24d19e82902c2",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/supers2.cns"
+    },
+    {
+      "path": "chars/chizuru_classic/common1_small.cns",
+      "bytes": 39382,
+      "sha256": "c5d1d264af776ab1c2684a2a1185ab97779e40ec37ef2756e92be192efd22cf0",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/data/common1_small.cns"
+    },
+    {
+      "path": "chars/chizuru_classic/chizuru_classic.def",
+      "bytes": 1418,
+      "sha256": "bdcc6185d72ad18b7df17f5a96a4828c3ee5aae8f23bdecae9aeba5d3605fb37",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/chars/Chizuru_small/Chizuru_small.def"
+    },
+    {
+      "path": "chars/terry_classic/common.cns",
+      "bytes": 39851,
+      "sha256": "35a7d726dcdaa1dae9a416de16656e167c1266345d56d5ef89c688d256970fc7",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "common.cns"
+    },
+    {
+      "path": "chars/terry_classic/terry.act",
+      "bytes": 768,
+      "sha256": "4d61a8cbb8dc31170ab6e6d224f1db1f78ed24e7ebf324a4ba034906bbbdaf90",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry.act"
+    },
+    {
+      "path": "chars/terry_classic/terry.air",
+      "bytes": 38682,
+      "sha256": "556d2e4b2372ff28eab9a93de85cdda2f79e315d0c77d21b8bb71365d1b79201",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry.air"
+    },
+    {
+      "path": "chars/terry_classic/terry.cmd",
+      "bytes": 18487,
+      "sha256": "05d769606d1c07cf1de206621097ee3a7c24da16c8858c31198183ab616c12c9",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry.cmd"
+    },
+    {
+      "path": "chars/terry_classic/terry.cns",
+      "bytes": 130457,
+      "sha256": "d8e30ae3d8da286362bfffc0d77809ed8b924dd586faf9bd192beff254b4086e",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry.cns"
+    },
+    {
+      "path": "chars/terry_classic/terry.def",
+      "bytes": 540,
+      "sha256": "eebae3bff97160117cd2df1d730ce93a6a78b62c285da370628f72919985bacb",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry.def"
+    },
+    {
+      "path": "chars/terry_classic/terry.sff",
+      "bytes": 3111919,
+      "sha256": "951bc7cb19b284f0117fc5b91636f5397489c2f20eec8aad621abbca04dc1803",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry.sff"
+    },
+    {
+      "path": "chars/terry_classic/terry.snd",
+      "bytes": 1849610,
+      "sha256": "905d8a12e0b4c877d658e688356f8990c4a4c9380c0f6fe41ba7e65e233ab3db",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry.snd"
+    },
+    {
+      "path": "chars/terry_classic/terry2.act",
+      "bytes": 768,
+      "sha256": "b88575d011f12b0a289289347297b9efdbdb78837f29ffd3ba7f3ff7a9a275b6",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry2.act"
+    },
+    {
+      "path": "chars/terry_classic/terry3.act",
+      "bytes": 768,
+      "sha256": "2346204b885cb0fe913c9ac737ee01c664bf871589baf60357d43347516ad4d8",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry3.act"
+    },
+    {
+      "path": "chars/terry_classic/terry4.act",
+      "bytes": 768,
+      "sha256": "7b8459248850551c0990e1a6640a7e20fc4a36e69c4dccf9cbd251e586a3b278",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry4.act"
+    },
+    {
+      "path": "chars/terry_classic/terry5.act",
+      "bytes": 768,
+      "sha256": "687dd23a7e3f2183421aa7ea53f7846a7fb7fd9ebb17bb2179f360da22db9724",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry5.act"
+    },
+    {
+      "path": "chars/terry_classic/terry6.act",
+      "bytes": 768,
+      "sha256": "25fa170de1cd2a29b9bbc4d39f1cb95be7e963e40fe6a8697214d9cf7653d29a",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry6.act"
+    },
+    {
+      "path": "chars/terry_classic/terry7.act",
+      "bytes": 768,
+      "sha256": "7954901662c5cefcfed8fad760f6df5f98a1400ede5a7ee443e98f96424d5d5f",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry7.act"
+    },
+    {
+      "path": "chars/terry_classic/terry_classic.def",
+      "bytes": 540,
+      "sha256": "eebae3bff97160117cd2df1d730ce93a6a78b62c285da370628f72919985bacb",
+      "repository": "ixnaydk/MUGEN-terry",
+      "commit": "10def1d1d5f5573c4cf12eb93646985567be0dbc",
+      "sourcePath": "terry.def"
+    },
+    {
+      "path": "chars/rock_classic/rock.act",
+      "bytes": 768,
+      "sha256": "b48040c1d7d4ee9991ce271a12e7d786f3348fa447fe7af7eed264a8166b1894",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock.act"
+    },
+    {
+      "path": "chars/rock_classic/rock.air",
+      "bytes": 42132,
+      "sha256": "c953652502f57779e2d740245eed132aaf6df2f09d821d635856c629c5d79a1e",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock.air"
+    },
+    {
+      "path": "chars/rock_classic/rock.cmd",
+      "bytes": 7362,
+      "sha256": "604e64c93a60e611dd964a24f41d6cf1d6f3573dd2204f346cedc03175edfe41",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock.cmd"
+    },
+    {
+      "path": "chars/rock_classic/rock.cns",
+      "bytes": 54812,
+      "sha256": "6069a4a64a10d0819ec6cfaa298bb14036d74fde476154f28c9557261fa7f5bb",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock.cns"
+    },
+    {
+      "path": "chars/rock_classic/rock.def",
+      "bytes": 534,
+      "sha256": "e033d22fa2c86636872dd13989fb8eb432590759256a421471008adbd8447800",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock.def"
+    },
+    {
+      "path": "chars/rock_classic/rock.sff",
+      "bytes": 4264538,
+      "sha256": "e4b58aa530ed62d619576d217aa5e85d8573d1c7fbf88f1efa7e471ee06e4835",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock.sff"
+    },
+    {
+      "path": "chars/rock_classic/rock.snd",
+      "bytes": 188336,
+      "sha256": "ccf92054ac9e6a11d97e4636b83bb4bb398e092f96e6943ca5ee00a2bc86515b",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock.snd"
+    },
+    {
+      "path": "chars/rock_classic/rock2.act",
+      "bytes": 768,
+      "sha256": "be06826908b5e7212f0af607075e9fc69906f188382b473432600109f1618043",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock2.act"
+    },
+    {
+      "path": "chars/rock_classic/rock3.act",
+      "bytes": 768,
+      "sha256": "fd3aba120cb5ae22575e5976022878367563a7110900f5a5f77fb9ada2507403",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock3.act"
+    },
+    {
+      "path": "chars/rock_classic/rock4.act",
+      "bytes": 768,
+      "sha256": "39c4f4a08199320b05967f8de0e7faa3401d45d2475e8024b457e377fd8ba844",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock4.act"
+    },
+    {
+      "path": "chars/rock_classic/rock5.act",
+      "bytes": 768,
+      "sha256": "e4a8ac4c4ca8b150adcd16c14f2fa8d49d0f9650d3bd5fdf863ce49775506739",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock5.act"
+    },
+    {
+      "path": "chars/rock_classic/rock6.act",
+      "bytes": 768,
+      "sha256": "d01a34ee8ad308ded2c43718d7760f8b5851c4b70923f723e45d1ce6beefb8f2",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock6.act"
+    },
+    {
+      "path": "chars/rock_classic/rock7.act",
+      "bytes": 768,
+      "sha256": "bee4f4bd45b5d23abe191baff78c374889cc08214f9adcaec397ab4c6f338787",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock7.act"
+    },
+    {
+      "path": "chars/rock_classic/rock8.act",
+      "bytes": 768,
+      "sha256": "f27ac81a12643eba308a24fa08660ea38e4e7063aa7f1680061c4f9c577b3c01",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock8.act"
+    },
+    {
+      "path": "chars/rock_classic/rock_classic.def",
+      "bytes": 534,
+      "sha256": "e033d22fa2c86636872dd13989fb8eb432590759256a421471008adbd8447800",
+      "repository": "ixnaydk/MUGEN-rock",
+      "commit": "7e708bef71a7b9b577baa2926afdc6ddb0949279",
+      "sourcePath": "rock.def"
+    },
+    {
+      "path": "stages/svc_chapel.def",
+      "bytes": 6520,
+      "sha256": "c01b70736c912019fba9a85e4bb27cb117a060003d1b3495b1da39623f7fd60d",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/stages/svc_chapel.def"
+    },
+    {
+      "path": "stages/svc_chapel.sff",
+      "bytes": 1311870,
+      "sha256": "fb1bd140bea60cbde91a00b2c2f88131f16b2c8c87df7494553b79083dc1560a",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/stages/svc_chapel.sff"
+    },
+    {
+      "path": "stages/OST_XI02.ogg",
+      "bytes": 915743,
+      "sha256": "d3c5ef890bee22731eaca50f5dee1cda682a5986b972da8b83ddf8fd981bef59",
+      "repository": "humbertodias/kof",
+      "commit": "e58e9c863405aff24d4edf604187cd49cedcf018",
+      "sourcePath": "Resource/sound/OST_XI02.ogg"
+    }
+  ]
+}

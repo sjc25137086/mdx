@@ -1,0 +1,5018 @@
+/* ========================================
+   OpenFighter — "SQUADRON COMIC" UI
+   Retro comic-print / aviation-poster skin inspired by the
+   Rocket Squadron Rive showcase: cream paper, royal blue,
+   crimson misregistration, ink panels, hard offset shadows.
+   Every chrome screen (lobby, select screens, settings,
+   results, progress, about) is a paper poster; ink survives
+   only as comic panels *on* the paper and behind the fight
+   canvas so character art pops in-match.
+   ======================================== */
+
+/* --- CSS Variables --- */
+/* NOTE: legacy token names (--black/--red/--white/--cyan) are KEPT so every
+   existing selector re-skins automatically — but their VALUES now carry the
+   comic palette: --white is warm paper, --cyan is royal blue, --red is
+   crimson. New work should prefer the semantic aliases below (--paper,
+   --royal, --crimson, --ink). */
+:root {
+  --black:      #101018;  /* ink */
+  --black-soft: #1d1d2a;  /* ink-soft */
+  --red:        #e8283c;  /* crimson */
+  --red-dark:   #8f1626;
+  --white:      #f2ecda;  /* paper */
+  --cyan:       #3143d6;  /* royal blue (legacy name kept) */
+  --gray:       #8a8474;  /* warm muted */
+  --gray-dark:  #2c2c3a;
+  --green:      #43a058;
+  /* Semantic aliases — the comic voice */
+  --paper:      #f2ecda;
+  --paper-dim:  #e5ddc5;
+  --royal:      #3143d6;
+  --royal-deep: #232f9e;
+  --crimson:    #e8283c;
+  --ink:        #101018;
+  --ink-soft:   #1d1d2a;
+  /* Oswald is self-hosted via next/font (layout.tsx) and registered under a
+     generated family name exposed as --font-oswald. Falls back to the old
+     webfont name if the variable is ever absent. */
+  --font-display: var(--font-oswald, 'Oswald'), 'Bebas Neue', system-ui, sans-serif;
+  /* Anton — the giant condensed poster headline face (comic overhaul).
+     Exposed by next/font as --font-anton (see layout.tsx). */
+  --font-poster: var(--font-anton, 'Anton'), 'Arial Narrow', Impact, sans-serif;
+  --font-mono:   ui-monospace, 'SF Mono', Monaco, Consolas, monospace;
+  /* Player identity colors — consistent across all screens */
+  --p1-color:   #e8283c;
+  --p1-glow:    rgba(232,40,60,0.3);
+  --p2-color:   #3143d6;
+  --p2-glow:    rgba(49,67,214,0.35);
+  /* Motion tokens (F-049) — the v2 press/pop easings, named so new motion
+     rules stop copy-pasting literals. Resolves identically to the old
+     bezier strings; legacy call sites were migrated 1:1. */
+  --ease-press: cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  --ease-pop:   cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* --- Shared UI Components --- */
+
+/* GameButton */
+.game-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out,
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    color 0.15s ease-out,
+    opacity 0.15s ease-out;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-height: 44px;
+}
+.game-btn--primary {
+  background: var(--royal);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 var(--crimson);
+}
+.game-btn--primary:active:not(:disabled) {
+  transform: translate(0, 0);
+  box-shadow: 2px 2px 0 var(--crimson);
+}
+.game-btn--secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.game-btn--secondary:active:not(:disabled) {
+  transform: translate(0, 0);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.game-btn--danger {
+  background: var(--crimson);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+/* Hover lifts live behind (hover: hover) — on touch devices a sticky
+   :hover freezes the button in its lifted state until the next tap
+   elsewhere (F-049). :active press feedback stays universal. */
+@media (hover: hover) {
+  .game-btn--primary:hover:not(:disabled) {
+    background: var(--royal-deep);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--crimson);
+  }
+  .game-btn--secondary:hover:not(:disabled) {
+    background: #fffbea;
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .game-btn--danger:hover:not(:disabled) {
+    background: var(--red-dark);
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+}
+.game-btn--disabled,
+.game-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.game-btn--loading {
+  opacity: 0.6;
+  cursor: wait;
+  /* waitPulse opacity band (keyframe reads these vars) */
+  --pulse-hi: 0.6;
+  --pulse-lo: 0.35;
+  animation: waitPulse 0.9s ease-in-out infinite alternate;
+}
+.game-btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Global keyboard-focus fallback (Frontend 2.1 spec Section 37: visible
+   focus). Applies to interactive elements that don't define their own
+   focus-visible style (lobby menu items, mode/difficulty buttons, select
+   screen back/fight buttons, etc.). Mouse clicks don't show outlines. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* GamePanel — ink print panel with hard offset shadow */
+.game-panel {
+  background: var(--ink-soft);
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 rgba(0,0,0,0.55);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  padding: 1rem;
+}
+.game-panel--p1 { border-color: var(--p1-color); box-shadow: 5px 5px 0 var(--p1-glow); }
+.game-panel--p2 { border-color: var(--p2-color); box-shadow: 5px 5px 0 var(--p2-glow); }
+.game-panel--warning { border-color: var(--crimson); }
+
+/* ScreenTitle — Anton poster voice */
+.screen-title {
+  text-align: center;
+  margin-bottom: 1rem;
+  z-index: 1;
+}
+.screen-title__mode {
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  color: var(--royal);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+}
+.screen-title__main {
+  font-family: var(--font-poster);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--paper);
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+  text-shadow: 4px 4px 0 var(--crimson);
+}
+.screen-title__sub {
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  color: var(--gray);
+  font-weight: 600;
+  margin-top: 0.35rem;
+  text-transform: uppercase;
+}
+
+/* LoadingState */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem;
+  text-align: center;
+}
+.loading-state__spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--ink-soft);
+  border-top-color: var(--royal);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+/* Shared "work happening" pulse — var-driven so each caller sets its own
+   opacity band (loading button: 0.6→0.35, spinner under reduced motion:
+   1→0.45 as the non-rotating stand-in for spin). Opacity only. */
+@keyframes waitPulse {
+  from { opacity: var(--pulse-hi, 1); }
+  to   { opacity: var(--pulse-lo, 0.45); }
+}
+.loading-state__message {
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  color: var(--gray);
+  text-transform: uppercase;
+}
+
+/* ErrorState — a printed comic panel: cream card, ink border, hard shadow,
+   crimson headline. Solid print object, so it reads on both ink and paper
+   backdrops. */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2.25rem 2rem;
+  text-align: center;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(0,0,0,0.6);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  animation: pressIn 0.3s var(--ease-press) backwards;
+}
+.error-state__icon {
+  font-size: 2.6rem;
+  color: var(--crimson);
+}
+.error-state__title {
+  font-family: var(--font-poster);
+  font-size: 1.9rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--crimson);
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+.error-state__message {
+  font-size: 0.85rem;
+  color: #4a4638;
+  line-height: 1.55;
+}
+.error-state__buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.error-state__details {
+  margin-top: 1rem;
+  width: 100%;
+}
+.error-state__details-toggle {
+  background: none;
+  border: none;
+  color: #7a7460;
+  font-size: 0.7rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+.error-state__details-content {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  background: var(--ink);
+  border: 1px solid var(--ink-soft);
+  font-size: 0.7rem;
+  color: #c9c2ab;
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 200px;
+  overflow-y: auto;
+  text-align: left;
+}
+
+/* PlayerBadge */
+.player-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 1rem;
+  min-width: 120px;
+}
+.player-badge--p1 {
+  border-left: 4px solid var(--p1-color);
+}
+.player-badge--p2 {
+  border-right: 4px solid var(--p2-color);
+}
+.player-badge--locked {
+  box-shadow: 0 0 15px var(--p1-glow);
+}
+.player-badge--p2.player-badge--locked {
+  box-shadow: 0 0 15px var(--p2-glow);
+}
+.player-badge__label {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--gray);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.player-badge--p1 .player-badge__label { color: var(--p1-color); }
+.player-badge--p2 .player-badge__label { color: var(--p2-color); }
+.player-badge__name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--white);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+.player-badge__status {
+  font-size: 0.55rem;
+  color: var(--gray);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* DownloadBadge */
+.download-badge {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 2px 6px;
+}
+.download-badge--bundled { color: var(--green); }
+.download-badge--cached { color: var(--green); }
+.download-badge--downloading { color: var(--paper); }
+.download-badge--error { color: var(--red); }
+.download-badge--idle { color: var(--gray); }
+
+/* --- Reset --- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-display);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: var(--font-display);
+  cursor: pointer;
+}
+
+/* ========================================
+   PHONE LANDSCAPE — zoom-out treatment
+   ========================================
+   Phones held sideways get the desktop layout scaled down to fit,
+   instead of bespoke squeezed layouts that overlapped (the lobby
+   poster masthead collided with the menu column at ~390px-tall
+   viewports, and every page needed its own short-height patch).
+
+   html zoom 0.7 expands the layout viewport to ~1.43x (1206x557 CSS
+   px on an 844x390 phone) while rendering at 70%. Two engine facts
+   need compensation:
+   - vh/dvh/vw units resolve against the PHYSICAL viewport (390px),
+     NOT the zoomed layout viewport — every full-height page root and
+     the fight body lock must divide by 0.7 to still fill the screen.
+   - window.innerWidth / visualViewport.width report physical units
+     (844) while style px are layout units — the JS canvas fitter
+     divides its measurement by 0.7 (see fitCanvasToViewport in
+     play/page.tsx). Media queries also stay physical, so the
+     existing max-height landscape patches keep working underneath.
+
+   The class is set pre-paint by the inline script in layout.tsx from
+   screen dimensions (device dims are zoom-stable and orientation-
+   stable, so the toggle can never oscillate) and re-evaluated on
+   rotate/resize. 'zoom-override' in localStorage ('on'/'off') is the
+   manual escape hatch, mirroring input-mode-override. Tablets (short
+   edge > 520 CSS px) and desktops are never zoomed. */
+html.phone-landscape {
+  zoom: 0.7;
+}
+/* Full-height page roots: 100vh/dvh resolve to the physical viewport
+   under root zoom — divide by 0.7 so they still fill the screen. */
+html.phone-landscape body,
+html.phone-landscape .lobby,
+html.phone-landscape .cs,
+html.phone-landscape .ss,
+html.phone-landscape .settings,
+html.phone-landscape .progress,
+html.phone-landscape .results,
+html.phone-landscape .about,
+html.phone-landscape .match-prep,
+html.phone-landscape .min-h-screen {
+  min-height: calc(100vh / 0.7);
+  min-height: calc(100dvh / 0.7);
+}
+html.phone-landscape body.fighting {
+  width: calc(100vw / 0.7);
+  height: calc(100vh / 0.7);
+  height: calc(100dvh / 0.7);
+}
+
+/* --- Utility: angular clip-path shapes --- */
+.clip-corner {
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.clip-corner-2 {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+
+/* --- Utility: text stroke + offset shadow --- */
+.text-stroke {
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+}
+.text-shadow-red { text-shadow: 4px 4px 0 var(--crimson); }
+.text-shadow-cyan { text-shadow: 4px 4px 0 var(--royal); }
+.text-shadow-black { text-shadow: 3px 3px 0 var(--ink); }
+
+/* --- Backgrounds: print grid (dark) + halftone dots (paper/ink) --- */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(242,236,218,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242,236,218,0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+/* Comic-print halftone dot fields (static; animated layers are separate) */
+.bg-halftone-paper {
+  background-image: radial-gradient(rgba(16,16,24,0.13) 1.2px, transparent 1.4px);
+  background-size: 13px 13px;
+}
+.bg-halftone-ink {
+  background-image: radial-gradient(rgba(242,236,218,0.14) 1.2px, transparent 1.4px);
+  background-size: 14px 14px;
+}
+
+/* --- Lobby / Title Screen — "Squadron Comic" poster v2 -----------------
+   Full-viewport retro comic-print poster, modeled on the reference:
+   cream paper split by a diagonal from a royal panel carrying a duotone
+   comic hero illustration; giant Anton headline with crimson
+   misregistration that KNOCKS OUT to cream where it crosses the diagonal
+   (two stacked copies sharing the panel's exact geometry); striped
+   contrail ribbon; numbered skew print-bars with an outside red caret;
+   winged-emblem wordmark; corner registration marks; arcade deck.    */
+.lobby {
+  /* geometry shared by the panel + headline knockout layers */
+  --diag-top: 55%;   /* diagonal x at the top edge */
+  --diag-bot: 43%;   /* diagonal x at the deck edge */
+  --deck-h: 64px;    /* arcade deck height */
+  --title-x: 4.5vw;  /* headline left inset */
+  --title-y: 15vh;   /* headline top inset */
+  --title-size: clamp(3.4rem, 17vw, 15.5rem);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Right diagonal panel: duotone hero art + shade + drifting halftone.
+   The panel IS the artwork — its royal border tone (#2938b4) is the
+   fallback, and a royal wash on the left edge anchors the knockout. */
+.lobby__panel {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: var(--deck-h);
+  clip-path: polygon(var(--diag-top) 0, 100% 0, 100% 100%, var(--diag-bot) 100%);
+  background: #2938b4;
+  /* thin ink edge along the diagonal (drop-shadow follows the clip) */
+  filter: drop-shadow(-3px 0 0 rgba(16, 22, 64, 0.5));
+  z-index: 4;
+  pointer-events: none;
+}
+.lobby__panel-art {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: 30% 5%;
+  user-select: none;
+}
+.lobby__panel-art--b { opacity: 0; object-position: 35% 10%; animation: artSwap 19s ease-in-out infinite; }
+.lobby__panel-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(49,67,214,0.9) 0%, rgba(49,67,214,0.45) 12%, rgba(49,67,214,0) 30%),
+    linear-gradient(0deg, rgba(16,22,64,0.6) 0%, rgba(16,22,64,0) 44%);
+}
+.lobby__panel-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(242,236,218,0.15) 1.2px, transparent 1.4px);
+  background-size: 14px 14px;
+  animation: halftonePan 7s ease-in-out infinite alternate;
+}
+
+/* Corner registration marks — thin print crosshairs */
+.lobby__reg {
+  position: absolute; width: 15px; height: 15px;
+  z-index: 6; opacity: 0.75; pointer-events: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 15px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 15px no-repeat;
+  color: var(--royal);
+}
+.lobby__reg--tl { top: 14px; left: 16px; }
+.lobby__reg--tr { top: 14px; right: 16px; color: rgba(242,236,218,0.85); }
+.lobby__reg--bl { bottom: calc(var(--deck-h) + 10px); left: 16px; }
+.lobby__reg--br { bottom: calc(var(--deck-h) + 10px); right: 16px; color: rgba(242,236,218,0.85); }
+
+/* Masthead kicker row across the top */
+.lobby__masthead {
+  position: absolute;
+  top: 20px;
+  left: 44px;
+  right: 44px;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  z-index: 6;
+  pointer-events: none;
+}
+.lobby__masthead-left { color: var(--ink); }
+.lobby__masthead-right { color: rgba(242,236,218,0.92); }
+.lobby__masthead-right em { font-style: normal; color: var(--crimson); }
+
+/* Contrail ribbon — crimson-edged cream band on a royal centerline,
+   sweeping through the headline junction (under the panel art). */
+.lobby__ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  animation: ribbonDrift 9s ease-in-out infinite alternate;
+}
+.lobby__ribbon path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.lobby__ribbon-edge  { stroke: var(--crimson); stroke-width: 30px; }
+.lobby__ribbon-body  { stroke: #f7f2e2; stroke-width: 22px; }
+.lobby__ribbon-core  { stroke: var(--royal); stroke-width: 2.5px; }
+
+/* Title block — kicker + spacer + mission line (flow anchor) */
+.lobby__title {
+  position: absolute;
+  top: var(--title-y);
+  left: var(--title-x);
+  z-index: 2;
+  pointer-events: none;
+}
+.lobby__kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  color: var(--royal);
+  text-transform: uppercase;
+  margin-bottom: 1.1rem;
+}
+.lobby__headline-slot { height: calc(var(--title-size) * 0.86 * 2); }
+.lobby__mission {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 1.2rem;
+  font-size: clamp(0.8rem, 1.35vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--royal);
+  text-transform: uppercase;
+}
+.lobby__mission em { font-style: normal; color: var(--crimson); }
+.lobby__mission-rule { width: 64px; height: 3px; background: var(--ink); opacity: 0.8; }
+
+/* Headline knockout layers — two copies sharing the panel's geometry.
+   Paper copy: royal fill + crimson misregistration, clipped left of the
+   diagonal. Panel copy: cream knockout, clipped right of it. */
+.lobby__headline {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: var(--deck-h);
+  padding: calc(var(--title-y) + 2.05rem) 0 0 var(--title-x);
+  font-family: var(--font-poster);
+  font-size: var(--title-size);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.lobby__headline--paper {
+  z-index: 2;
+  color: var(--royal);
+  text-shadow: 0.055em -0.035em 0 var(--crimson);
+  clip-path: polygon(0 0, var(--diag-top) 0, var(--diag-bot) 100%, 0 100%);
+}
+.lobby__headline--panel {
+  z-index: 5;
+  color: var(--paper);
+  text-shadow: 0.055em -0.035em 0 var(--crimson);
+  clip-path: polygon(var(--diag-top) 0, 100% 0, 100% 100%, var(--diag-bot) 100%);
+}
+
+/* Winged emblem + wordmark block (bottom-left, above the deck) */
+.lobby__brand {
+  position: absolute;
+  left: var(--title-x);
+  bottom: calc(var(--deck-h) + 4.5vh);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 6;
+  pointer-events: none;
+}
+.lobby__brand-wing { width: 92px; height: 49px; color: var(--royal); flex: none; }
+.lobby__brand-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.lobby__brand-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(16, 22, 64, 0.62);
+  margin-top: 5px;
+}
+.lobby__brand-stamp {
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(16, 22, 64, 0.5);
+  margin-top: 7px;
+  font-family: var(--font-mono);
+}
+
+/* Menu — numbered print bars riding the panel (reference-faithful):
+   skewed cream bars, red caret OUTSIDE the selected row's left edge,
+   crimson number, cut-tick marks on the right edge. */
+.lobby__menu {
+  position: absolute;
+  right: 4%;
+  top: 50%;
+  transform: translateY(-42%);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: min(420px, 90vw);
+  z-index: 6;
+}
+.lobby__menu-item {
+  --bar-x: 0px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.5rem;
+  min-height: 50px;
+  background: transparent;
+  border: none;
+  color: var(--royal);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s ease;
+  animation: barIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  -webkit-tap-highlight-color: transparent;
+}
+.lobby__menu-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(242, 236, 218, 0.88);
+  transform: skewX(-4deg);
+  transition: background 0.15s ease;
+}
+.lobby__menu-item > * { position: relative; z-index: 1; }
+.lobby__menu-item:nth-child(1) { animation-delay: 0.05s; }
+.lobby__menu-item:nth-child(2) { animation-delay: 0.13s; }
+.lobby__menu-item:nth-child(3) { animation-delay: 0.21s; }
+.lobby__menu-item:nth-child(4) { animation-delay: 0.29s; }
+.lobby__menu-item-num {
+  font-family: var(--font-poster);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: var(--royal);
+  min-width: 2.2ch;
+  opacity: 0.75;
+}
+.lobby__menu-item-label { flex: 1; text-align: center; }
+.lobby__menu-item-caret {
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  margin-top: -9px;
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-left: 13px solid var(--crimson);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+.lobby__menu-item-ticks {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+  bottom: 9px;
+  width: 9px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) top / 9px 2px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom / 9px 2px no-repeat;
+  opacity: 0.45;
+}
+.lobby__menu-item--selected { transform: translateX(var(--bar-x)); }
+/* (F-049) hover-only movement sits behind (hover: hover) — on touch,
+   Chrome keeps the :hover state after a tap and would freeze the item
+   mid-slide / caret out. Color-only hover feedback stays universal. */
+@media (hover: hover) {
+  .lobby__menu-item:hover { transform: translateX(var(--bar-x)); }
+}
+.lobby__menu-item--selected::before,
+.lobby__menu-item:hover::before { background: #ffffff; }
+.lobby__menu-item--selected .lobby__menu-item-caret {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (hover: hover) {
+  .lobby__menu-item:hover .lobby__menu-item-caret {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.lobby__menu-item--selected .lobby__menu-item-caret {
+  animation: caretNudge 0.9s ease-in-out infinite alternate;
+}
+.lobby__menu-item--selected .lobby__menu-item-num { color: var(--crimson); opacity: 1; }
+.lobby__menu-item:hover .lobby__menu-item-num { color: var(--crimson); }
+
+/* Arcade deck — full-width bottom strip: SELECT / PRESS ENTER / CONFIRM */
+.lobby__deck {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: var(--deck-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 30px;
+  background: var(--paper);
+  border-top: 2px solid rgba(49, 67, 214, 0.3);
+  z-index: 7;
+}
+.lobby__deck-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--royal);
+}
+.lobby__deck-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 1.5px solid rgba(49, 67, 214, 0.65);
+  border-radius: 3px;
+  font-size: 0.6rem;
+}
+.lobby__deck-center {
+  font-family: var(--font-poster);
+  font-size: clamp(0.9rem, 1.6vw, 1.3rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--royal);
+  animation: deckPulse 1.6s ease-in-out infinite alternate;
+}
+.lobby__deck-chip {
+  display: inline-block;
+  background: var(--royal);
+  color: var(--paper);
+  padding: 0.12em 0.5em 0.1em;
+  border-radius: 3px;
+  letter-spacing: 0.22em;
+  margin: 0 0.35em;
+}
+.lobby__deck-chip--quiet {
+  background: transparent;
+  border: 1.5px solid rgba(49, 67, 214, 0.65);
+  color: var(--royal);
+}
+
+/* --- Character Select — "paper comic page" (mirrors stage select) --- */
+/* Fixed-height column: masthead/toolbar/plates/step/footer take what they
+   need, the grid owns EXACTLY the rest (no page scroll, no 76vh guess). */
+.cs {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 1rem 0;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+/* Diagonal print wedges (crimson under P1 side, royal under P2) */
+.cs__bg-wedges {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.cs__bg-wedges::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -14%;
+  width: 42%;
+  background: rgba(232, 40, 60, 0.09);
+  transform: skewX(-14deg);
+}
+.cs__bg-wedges::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  right: -14%;
+  width: 42%;
+  background: rgba(49, 67, 214, 0.13);
+  transform: skewX(-14deg);
+}
+/* Drifting halftone field */
+.cs__bg-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(16, 22, 64, 0.08) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  animation: halftonePan 9s ease-in-out infinite alternate;
+}
+/* Corner registration marks (shared with stage select) */
+.cs__reg {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  z-index: 1;
+  opacity: 0.5;
+  pointer-events: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 15px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 15px no-repeat;
+  color: rgba(16, 22, 64, 0.55);
+}
+.cs__reg--tl { top: 12px; left: 14px; }
+.cs__reg--tr { top: 12px; right: 14px; }
+
+/* Masthead — kicker + two-deck Anton headline (compact: the roster is the
+   star of this page; every px shaved here feeds the grid) */
+.cs__title {
+  text-align: center;
+  margin-bottom: 0.3rem;
+  z-index: 1;
+  position: relative;
+}
+.cs__kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.cs__kicker-rule {
+  width: 40px;
+  height: 2px;
+  background: var(--crimson);
+  opacity: 0.85;
+  flex: none;
+}
+.cs__title-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  margin: 0.15rem 0 0.1rem;
+}
+.cs__title-pre {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.55rem, 1vw, 0.68rem);
+  letter-spacing: 0.55em;
+  text-indent: 0.55em;
+  color: var(--ink);
+  opacity: 0.7;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.cs__title-hero {
+  font-family: var(--font-poster);
+  font-size: clamp(1.5rem, 2.9vw, 2.2rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--royal);
+  text-shadow: 0.05em -0.038em 0 var(--crimson);
+}
+.cs__title-sub {
+  font-size: 0.62rem;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: var(--cyan);
+  font-weight: 700;
+}
+/* CDN error — torn paper slip */
+.cs__roster-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+  padding: 0.45rem 0.9rem;
+  background: var(--paper);
+  border: 2px solid var(--crimson);
+  box-shadow: 3px 3px 0 var(--crimson);
+}
+.cs__roster-error-msg {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  max-width: 60vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Toolbar — mode + difficulty + roster + search in ONE wrapping row */
+.cs__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.6rem;
+  margin-bottom: 0.3rem;
+  z-index: 1;
+  position: relative;
+}
+
+/* Difficulty / roster source — segmented chips, royal when active */
+.cs__difficulty-bar {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  z-index: 1;
+  position: relative;
+  flex-wrap: wrap;
+}
+.cs__difficulty-bar > span {
+  font-size: 0.56rem;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: var(--paper);
+  background: var(--royal);
+  padding: 0.28rem 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.cs__diff-btn {
+  padding: 0.32rem 0.8rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-family: var(--font-display);
+  background: var(--paper);
+  color: var(--ink);
+  border: none;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  transition: background 0.15s, color 0.15s;
+}
+.cs__diff-btn:hover { background: #fffbea; color: var(--crimson); }
+.cs__diff-btn--active {
+  background: var(--royal);
+  color: var(--paper);
+}
+.cs__diff-btn--active:hover { background: var(--royal-deep); color: var(--paper); }
+
+/* VS bar — poster fight-card plates (compact: slim art band) */
+.cs__vs-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-bottom: 0.3rem;
+  z-index: 1;
+  position: relative;
+}
+.cs__plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(210px, 30vw);
+  background: var(--ink-soft);
+  border: 2px solid var(--ink);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  transition: filter 0.2s, border-color 0.2s;
+}
+.cs__plate--p1 { border-color: var(--p1-color); }
+.cs__plate--p2 { border-color: var(--p2-color); }
+.cs__plate--locked.cs__plate--p1 { border-color: var(--ink); filter: drop-shadow(4px 4px 0 var(--p1-color)); }
+.cs__plate--locked.cs__plate--p2 { border-color: var(--ink); filter: drop-shadow(4px 4px 0 var(--p2-color)); }
+.cs__plate-art {
+  position: relative;
+  height: 56px;
+  /* Transparent: portrait PNGs ship with alpha backgrounds, so the art
+     floats straight on the ink plate — no royal tile behind it. */
+  background: transparent;
+  overflow: hidden;
+}
+.cs__plate-letter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-poster);
+  font-size: 2rem;
+  color: rgba(242, 236, 218, 0.1);
+}
+.cs__plate-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 3px 6px;
+  opacity: 0;
+  transition: opacity 0.25s;
+  /* True-color art, transparent around it. (The old grayscale +
+     luminosity-blend duotone existed to hide baked-in portrait
+     backgrounds; the Assets portraits are alpha-transparent now, and the
+     royal blend was painting the whole character blue.) */
+}
+.cs__plate-img.loaded { opacity: 1; }
+.cs__plate-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(242, 236, 218, 0.13) 1px, transparent 1.2px);
+  background-size: 10px 10px;
+}
+.cs__plate-stamp {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-7deg);
+  font-family: var(--font-poster);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  background: var(--paper);
+  color: var(--crimson);
+  border: 2px solid var(--crimson);
+  padding: 0 6px;
+  line-height: 1.4;
+  animation: stampIn 0.35s var(--ease-pop) backwards;
+}
+.cs__plate-meta {
+  padding: 0.24rem 0.5rem 0.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+  min-width: 0;
+}
+.cs__player-tag-label {
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: var(--gray);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cs__plate--p1 .cs__player-tag-label { color: var(--p1-color); }
+.cs__plate--p2 .cs__player-tag-label { color: var(--p2-color); }
+.cs__player-tag-name {
+  font-family: var(--font-poster);
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  color: var(--paper);
+  text-transform: uppercase;
+  line-height: 1.1;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs__player-tag-status {
+  font-size: 0.52rem;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: var(--gray);
+  white-space: nowrap;
+}
+.cs__plate--locked .cs__player-tag-status { color: var(--paper); opacity: 0.7; }
+.cs__vs {
+  align-self: center;
+  font-family: var(--font-poster);
+  font-size: 1.5rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+  text-shadow:
+    0.055em -0.042em 0 var(--crimson),
+    0.11em -0.084em 0 var(--royal-deep);
+}
+
+/* Search — paper slip (inside the toolbar row) */
+.cs__search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  z-index: 1;
+  position: relative;
+}
+.cs__search-input {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  padding: 0.24rem 0.6rem;
+  font-size: 0.66rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  width: 160px;
+  outline: none;
+  box-shadow: 3px 3px 0 rgba(16, 16, 24, 0.9);
+  transition: box-shadow 0.15s;
+}
+.cs__search-input:focus {
+  box-shadow: 3px 3px 0 var(--crimson);
+}
+.cs__search-input::placeholder {
+  color: rgba(16, 22, 64, 0.45);
+}
+.cs__search-clear {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.8rem;
+  line-height: 1;
+  padding: 3px 7px;
+  -webkit-tap-highlight-color: transparent;
+}
+.cs__search-clear:hover {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: var(--paper);
+}
+
+/* Divider between the search field and the view-filter chips */
+.cs__search-sep {
+  width: 2px;
+  height: 1.2rem;
+  background: rgba(16, 22, 64, 0.25);
+  flex: none;
+  margin: 0 0.2rem;
+}
+.cs__diff-btn { cursor: pointer; }
+.cs__diff-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.cs__diff-btn:disabled:hover { background: var(--paper); color: var(--ink); }
+.cs__diff-btn--active:disabled:hover { background: var(--royal); color: var(--paper); }
+
+/* Pick-step strip — whose turn is it to choose (aria-live region) */
+.cs__step {
+  position: relative;
+  z-index: 1;
+  width: min(540px, 92%);
+  margin: 0 auto 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.22rem 0.9rem;
+  background: var(--ink-soft);
+  border: 1px solid var(--ink);
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+.cs__step::before {
+  content: '';
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 8px solid var(--crimson);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+.cs__step--p1::before { border-left-color: var(--p1-color); }
+.cs__step--p2::before { border-left-color: var(--p2-color); }
+.cs__step--ready { border-color: var(--paper); color: var(--paper); }
+.cs__step--ready::before { border-left-color: var(--paper); }
+
+/* Character grid — density first: the grid owns ALL leftover height inside
+   the fixed-height column and the column ladder shrinks the cards. */
+.cs__grid {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  /* max-content rows: auto rows let a height-constrained grid SQUEEZE rows
+     into the visible box (portraits collapse to slivers); max-content keeps
+     each card at its natural size and scrolls instead. */
+  grid-auto-rows: max-content;
+  gap: 3px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px;
+  z-index: 1;
+  position: relative;
+  align-content: start;
+  overscroll-behavior: contain;
+}
+@media (max-width: 1600px) { .cs__grid { grid-template-columns: repeat(12, 1fr); } }
+@media (max-width: 1400px) { .cs__grid { grid-template-columns: repeat(11, 1fr); } }
+@media (max-width: 1100px) { .cs__grid { grid-template-columns: repeat(9, 1fr); } }
+@media (max-width: 800px)  { .cs__grid { grid-template-columns: repeat(7, 1fr); } }
+@media (max-width: 600px)  { .cs__grid { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 400px)  { .cs__grid { grid-template-columns: repeat(4, 1fr); } }
+
+.cs__card {
+  display: flex;
+  flex-direction: column;
+  background: #f7f2e2;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  position: relative;
+}
+@media (hover: hover) {
+  .cs__card:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: 4px 4px 0 var(--crimson);
+  }
+}
+/* press-in feedback (F-049): cards dip into the paper while touched */
+.cs__card:not(.cs__card--locked):active {
+  transform: translate(1px, 1px);
+}
+.cs__card--p1 { border-color: var(--p1-color); box-shadow: 3px 3px 0 var(--p1-color); }
+.cs__card--p2 { border-color: var(--p2-color); box-shadow: 3px 3px 0 var(--p2-color); }
+/* Two-tone P1/P2 hard shadow — both cursors share this card */
+.cs__card--both { border-color: var(--ink); box-shadow: 3px 3px 0 var(--p1-color), 6px 6px 0 var(--p2-color); }
+.cs__card--locked { transform: translateY(-3px); }
+.cs__card--greyed img { filter: grayscale(1) brightness(0.4); }
+.cs__card--greyed { opacity: 0.5; }
+
+.cs__card-portrait {
+  aspect-ratio: 3/3;
+  /* Transparent: the alpha-background portraits sit directly on the
+     paper card — the royal tile behind them is gone. */
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+}
+.cs__card-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-poster);
+  font-size: 1.1rem;
+  /* Faint ink watermark — paper-on-paper would vanish now that the
+     tile behind this letter is transparent. */
+  color: rgba(16, 22, 64, 0.15);
+}
+.cs__card-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cs__card-portrait img.loaded { opacity: 1; }
+
+/* Cursor ribbons — diagonal-cut print flags */
+.cs__card-cursor {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 2.5px 8px 2.5px 10px;
+}
+.cs__cursor--p1 {
+  left: 0;
+  background: var(--p1-color);
+  color: var(--paper);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.cs__cursor--p2 {
+  right: 0;
+  background: var(--p2-color);
+  color: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 7px 100%);
+  padding: 2.5px 10px 2.5px 8px;
+}
+.cs__cursor--locked { background: var(--paper) !important; color: var(--crimson) !important; }
+
+/* Rotated LOCKED stamp on the portrait */
+.cs__card-stamp {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%) rotate(-9deg);
+  z-index: 3;
+  font-family: var(--font-poster);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  color: var(--crimson);
+  background: rgba(242, 236, 218, 0.93);
+  border: 2px solid var(--crimson);
+  padding: 0 7px;
+  line-height: 1.6;
+  pointer-events: none;
+  animation: stampInCard 0.3s var(--ease-pop) backwards;
+}
+.cs__card-stamp--p2 { color: var(--royal); border-color: var(--royal); }
+
+/* Name strip — ink print strip under the portrait panel */
+.cs__card-info {
+  padding: 2px 3px;
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(242, 236, 218, 0.88);
+  background: var(--ink);
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs__card--ready .cs__card-info {
+  background: var(--paper);
+  color: var(--ink);
+  border-top: 2px solid var(--ink);
+}
+
+/* Download state strips — overlay chips on the portrait's bottom-right
+   (were a dedicated strip under the info row: one wasted row per card,
+   and progress cards grew 4px taller than the rest). */
+.cs__card-download {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 3;
+  max-width: calc(100% - 4px);
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 1px 4px;
+  background: rgba(16, 16, 24, 0.85);
+  border: 1px solid rgba(242, 236, 218, 0.25);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.cs__card-download--ok { color: #7ed88f; }
+.cs__card-download--warn { color: var(--paper); }
+.cs__card-download--err { color: #ff8f9c; background: rgba(143, 22, 38, 0.92); }
+.cs__card-download--idle { color: var(--paper-dim); }
+.cs__card-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(16, 22, 64, 0.35);
+  z-index: 3;
+}
+.cs__card-progress-fill {
+  height: 100%;
+  /* single-ink print bar: crimson stripes over darker crimson */
+  background: repeating-linear-gradient(-55deg, var(--crimson) 0 6px, var(--red-dark) 6px 12px);
+  transition: width 0.3s;
+}
+
+/* Footer — paper deck strip (mirrors lobby deck / stage select footer) */
+.cs__footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.3rem -1rem 0;
+  padding: 0.4rem 1rem;
+  background: var(--paper);
+  border-top: 2px solid rgba(49, 67, 214, 0.35);
+}
+.cs__controls-help {
+  font-size: 0.66rem;
+  color: rgba(16, 22, 64, 0.55);
+  font-weight: 600;
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+}
+.cs__controls-help span { color: var(--royal); }
+.cs__footer-btns { display: flex; gap: 0.6rem; align-items: center; }
+.cs__btn-back {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-family: var(--font-display);
+  background: transparent;
+  color: var(--royal);
+  border: 1.5px solid rgba(49, 67, 214, 0.5);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  transition: color 0.15s, border-color 0.15s;
+}
+.cs__btn-back:hover { color: var(--crimson); border-color: var(--crimson); }
+.cs__btn-fight {
+  font-family: var(--font-poster);
+  font-size: 1.02rem;
+  letter-spacing: 0.14em;
+  padding: 0.5rem 2.3rem;
+  background: var(--crimson);
+  color: var(--paper);
+  border: none;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  filter: drop-shadow(4px 4px 0 var(--royal));
+  transition: transform 0.15s, filter 0.15s, background 0.15s;
+}
+@media (hover: hover) {
+  .cs__btn-fight:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    filter: drop-shadow(6px 6px 0 var(--royal));
+  }
+}
+.cs__btn-fight:disabled {
+  background: var(--gray-dark);
+  color: var(--gray);
+  cursor: not-allowed;
+  filter: none;
+}
+
+/* --- Mode Select — "paper poster" (ISSUE No. 01 — THE MODES) ---
+   The dedicated screen where the game mode + AI difficulty are picked,
+   before the roster. Reuses the .cs__reg marks, .cs__difficulty-bar chips
+   and .cs__btn-back/.cs__btn-fight buttons so the print language stays
+   identical across the flow. */
+.ms {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.5rem 3.2rem;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.ms__bg-wedges {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ms__bg-wedges::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -14%;
+  width: 42%;
+  background: rgba(232, 40, 60, 0.1);
+  transform: skewX(-14deg);
+}
+.ms__bg-wedges::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  right: -14%;
+  width: 42%;
+  background: rgba(49, 67, 214, 0.12);
+  transform: skewX(-14deg);
+}
+.ms__bg-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(16, 22, 64, 0.08) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  animation: halftonePan 9s ease-in-out infinite alternate;
+}
+
+/* Masthead — kicker + poster headline + selected-mode blurb */
+.ms__title {
+  text-align: center;
+  margin: 0.4rem auto 1.2rem;
+  z-index: 1;
+  position: relative;
+}
+.ms__kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-transform: uppercase;
+  color: var(--royal);
+}
+.ms__kicker-rule {
+  width: 40px;
+  height: 2px;
+  background: var(--crimson);
+  opacity: 0.85;
+  flex: none;
+}
+.ms__title-main {
+  font-family: var(--font-poster);
+  font-size: clamp(2.2rem, 5.2vw, 3.8rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--royal);
+  letter-spacing: 0.01em;
+  line-height: 0.92;
+  margin: 0.3rem 0 0.4rem;
+  text-shadow: 0.05em -0.038em 0 var(--crimson);
+}
+.ms__title-sub {
+  font-size: 0.66rem;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: var(--ink);
+  opacity: 0.6;
+  font-weight: 700;
+  text-transform: uppercase;
+  min-height: 1em;
+}
+
+/* Mode cards — print panels; the selected one prints in crimson ink */
+.ms__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: 0.7rem;
+  width: min(1060px, 100%);
+  margin: 0 auto;
+  z-index: 1;
+  position: relative;
+}
+.ms__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0.7rem 0.85rem 0.78rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+@media (hover: hover) {
+  .ms__card:hover {
+    background: #fffbea;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+.ms__card--active {
+  background: var(--crimson);
+  color: var(--paper);
+  transform: translate(-2px, -2px);
+  box-shadow: none;
+  filter: drop-shadow(4px 4px 0 var(--royal));
+}
+.ms__card--active:hover {
+  background: var(--crimson);
+  color: var(--paper);
+}
+.ms__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+.ms__card-num {
+  font-family: var(--font-poster);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--royal);
+  opacity: 0.85;
+}
+.ms__card--active .ms__card-num { color: var(--paper); opacity: 0.9; }
+.ms__card-tag {
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.5rem;
+  background: var(--royal);
+  color: var(--paper);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.ms__card--active .ms__card-tag {
+  background: var(--paper);
+  color: var(--crimson);
+}
+.ms__card-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.04rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.ms__card-desc {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: var(--gray-dark);
+}
+.ms__card--active .ms__card-desc { color: rgba(242, 236, 218, 0.88); }
+
+/* Difficulty row — reuses the .cs__difficulty-bar chips */
+.ms__difficulty {
+  margin: 1.2rem auto 0;
+}
+
+/* Footer — back + continue */
+.ms__footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  z-index: 1;
+  position: relative;
+}
+.ms__hint {
+  text-align: center;
+  font-size: 0.62rem;
+  color: rgba(16, 22, 64, 0.55);
+  font-weight: 600;
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+  margin-top: 0.9rem;
+  z-index: 1;
+  position: relative;
+  line-height: 1.6;
+}
+.ms__hint span { color: var(--royal); }
+
+/* --- Group Select — "paper poster" (ISSUE No. 02 — THE UNIVERSES) ---
+   The dedicated screen where the character group (roster source folder in
+   the Assets repo: MARVEL / DC / GUILTY GEAR / DRAGON BALL / ALL-STARS) is
+   picked, between mode select and the fighter grid. Clones the mode
+   screen's print language and reuses the .cs__reg marks and
+   .cs__btn-back/.cs__btn-fight buttons so the flow reads as one publication.
+   Spectate (online guest while the host picks): cards grey out, hints drop. */
+.gs {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.5rem 3.2rem;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.gs__bg-wedges {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.gs__bg-wedges::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -14%;
+  width: 42%;
+  background: rgba(232, 40, 60, 0.1);
+  transform: skewX(-14deg);
+}
+.gs__bg-wedges::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  right: -14%;
+  width: 42%;
+  background: rgba(49, 67, 214, 0.12);
+  transform: skewX(-14deg);
+}
+.gs__bg-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(16, 22, 64, 0.08) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  animation: halftonePan 9s ease-in-out infinite alternate;
+}
+
+/* Masthead — kicker + poster headline + selected-universe blurb */
+.gs__title {
+  text-align: center;
+  margin: 0.4rem auto 1.2rem;
+  z-index: 1;
+  position: relative;
+}
+.gs__kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-transform: uppercase;
+  color: var(--royal);
+}
+.gs__kicker-rule {
+  width: 40px;
+  height: 2px;
+  background: var(--crimson);
+  opacity: 0.85;
+  flex: none;
+}
+.gs__title-main {
+  font-family: var(--font-poster);
+  font-size: clamp(2.2rem, 5.2vw, 3.8rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--royal);
+  letter-spacing: 0.01em;
+  line-height: 0.92;
+  margin: 0.3rem 0 0.4rem;
+  text-shadow: 0.05em -0.038em 0 var(--crimson);
+}
+.gs__title-sub {
+  font-size: 0.66rem;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: var(--ink);
+  opacity: 0.6;
+  font-weight: 700;
+  text-transform: uppercase;
+  min-height: 1em;
+}
+
+/* Group cards — five universes, so a narrower board than the mode grid
+   (3-up desktop) keeps the rows even. Selected card prints in crimson. */
+.gs__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.7rem;
+  width: min(900px, 100%);
+  margin: 0 auto;
+  z-index: 1;
+  position: relative;
+}
+.gs__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0.7rem 0.85rem 0.78rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s, filter 0.15s, opacity 0.15s;
+}
+@media (hover: hover) {
+  .gs__card:hover {
+    background: #fffbea;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+.gs__card--active {
+  background: var(--crimson);
+  color: var(--paper);
+  transform: translate(-2px, -2px);
+  box-shadow: none;
+  filter: drop-shadow(4px 4px 0 var(--royal));
+}
+.gs__card--active:hover {
+  background: var(--crimson);
+  color: var(--paper);
+}
+.gs__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+.gs__card-num {
+  font-family: var(--font-poster);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--royal);
+  opacity: 0.85;
+}
+.gs__card--active .gs__card-num { color: var(--paper); opacity: 0.9; }
+.gs__card-tag {
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.5rem;
+  background: var(--royal);
+  color: var(--paper);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.gs__card--active .gs__card-tag {
+  background: var(--paper);
+  color: var(--crimson);
+}
+.gs__card-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.04rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.gs__card-desc {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: var(--gray-dark);
+}
+.gs__card--active .gs__card-desc { color: rgba(242, 236, 218, 0.88); }
+
+/* Spectate — the online guest watches the host choose: cards recede */
+.gs__grid--spectate .gs__card {
+  cursor: default;
+  opacity: 0.45;
+  filter: saturate(0.4);
+}
+/* Online spectate cursor — the card the browsing host is on lifts out of
+   the receding grid with a crimson ring + a P1 corner flag. The flag sits
+   on the TOP-RIGHT corner: this card's clip-path cuts the top-left one. */
+.gs__card--opp {
+  border-color: var(--crimson);
+  box-shadow: 3px 3px 0 var(--crimson);
+}
+.gs__grid--spectate .gs__card--opp {
+  opacity: 1;
+  filter: saturate(1);
+}
+.gs__card-opp {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--p1-color);
+  color: var(--paper);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 2.5px 8px;
+  line-height: 1.4;
+}
+.gs__grid--spectate .gs__card:hover {
+  background: var(--paper);
+  color: var(--ink);
+  transform: none;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.gs__grid--spectate .gs__card--active {
+  background: var(--paper);
+  color: var(--ink);
+  transform: none;
+  box-shadow: 3px 3px 0 var(--ink);
+  filter: none;
+}
+.gs__grid--spectate .gs__card--active .gs__card-desc { color: var(--gray-dark); }
+.gs__placeholder {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem;
+  color: var(--gray);
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+}
+
+/* Footer — back + continue (mirrors the mode screen) */
+.gs__footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  z-index: 1;
+  position: relative;
+}
+.gs__hint {
+  text-align: center;
+  font-size: 0.62rem;
+  color: rgba(16, 22, 64, 0.55);
+  font-weight: 600;
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+  margin-top: 0.9rem;
+  z-index: 1;
+  position: relative;
+  line-height: 1.6;
+}
+.gs__hint span { color: var(--royal); }
+
+/* --- Stage Select — "paper poster" --- */
+.ss {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.5rem 0;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+.ss__bg-wedges {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ss__bg-wedges::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -14%;
+  width: 42%;
+  background: rgba(232, 40, 60, 0.1);
+  transform: skewX(-14deg);
+}
+.ss__bg-wedges::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  right: -14%;
+  width: 42%;
+  background: rgba(49, 67, 214, 0.12);
+  transform: skewX(-14deg);
+}
+.ss__bg-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(16, 22, 64, 0.08) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  animation: halftonePan 9s ease-in-out infinite alternate;
+}
+.ss__reg-tl { top: 12px; left: 14px; color: rgba(16, 22, 64, 0.55); }
+.ss__reg-tr { top: 12px; right: 14px; color: rgba(16, 22, 64, 0.55); }
+
+/* Masthead */
+.ss__title {
+  text-align: center;
+  margin-bottom: 0.9rem;
+  z-index: 1;
+  position: relative;
+}
+.ss__kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-transform: uppercase;
+  color: var(--royal);
+}
+.ss__title-main {
+  font-family: var(--font-poster);
+  font-size: clamp(2.5rem, 5.6vw, 4.1rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--royal);
+  letter-spacing: 0.01em;
+  line-height: 0.92;
+  margin: 0.3rem 0 0.35rem;
+  text-shadow: 0.05em -0.038em 0 var(--crimson);
+}
+.ss__title-sub {
+  font-size: 0.68rem;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: var(--ink);
+  opacity: 0.6;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Preview — ink comic panel with hard crimson shadow */
+.ss__preview {
+  display: flex;
+  gap: 1rem;
+  padding: 0.8rem 96px 0.8rem 0.8rem;
+  margin: 0 auto 1.1rem;
+  z-index: 1;
+  position: relative;
+  width: min(620px, 100%);
+  background: var(--ink);
+  color: var(--paper);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  filter: drop-shadow(6px 6px 0 var(--crimson));
+}
+/* Cut-tick print stripes riding the panel's right edge */
+.ss__preview::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: 14px;
+  width: 56px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -55deg,
+    rgba(242, 236, 218, 0.22) 0 5px,
+    transparent 5px 16px
+  );
+}
+.ss__preview-portrait {
+  position: relative;
+  width: 96px;
+  height: 78px;
+  background: var(--royal-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.ss__preview-portrait span {
+  font-family: var(--font-poster);
+  font-size: 3rem;
+  color: var(--paper);
+  text-shadow: 3px 3px 0 rgba(16, 16, 24, 0.75);
+}
+.ss__preview-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(242, 236, 218, 0.2) 1px, transparent 1.2px);
+  background-size: 9px 9px;
+}
+.ss__preview-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.ss__preview-kicker {
+  font-size: 0.52rem;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: var(--crimson);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.ss__preview-name {
+  font-family: var(--font-poster);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+.ss__preview-desc {
+  font-size: 0.66rem;
+  color: var(--gray);
+}
+.ss__preview-status { margin-top: 3px; }
+.ss__status {
+  display: inline-block;
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2.5px 9px;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.ss__status--ok { background: var(--royal); color: var(--paper); }
+.ss__status--warn { background: var(--crimson); color: var(--paper); }
+.ss__status--idle { color: var(--gray); padding-left: 0; clip-path: none; }
+
+/* View-filter chips + random (paper side) */
+.ss__chips {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+  position: relative;
+  z-index: 1;
+}
+.ss__chips-label {
+  font-size: 0.56rem;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 0.3rem 0.7rem;
+  font-weight: 700;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.ss__chip {
+  padding: 0.32rem 0.8rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-family: var(--font-display);
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(16, 22, 64, 0.85);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.ss__chip:hover:not(:disabled) { color: var(--crimson); }
+.ss__chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.ss__chip--active { background: var(--royal); border-color: var(--royal-deep); color: var(--paper); }
+.ss__chip--active:hover:not(:disabled) { color: var(--paper); }
+.ss__chip--random { border-color: var(--crimson); color: var(--crimson); }
+.ss__chip--random:hover:not(:disabled) { background: var(--crimson); color: var(--paper); }
+
+/* Stage grid — numbered print bars */
+.ss__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 0.5rem 0.5rem 20px;
+  z-index: 1;
+  position: relative;
+}
+.ss__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 172px;
+  background: #f7f2e2;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, background 0.15s;
+  animation: barIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+@media (hover: hover) {
+  .ss__card:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+    background: #fffdf4;
+  }
+}
+.ss__card--selected {
+  border-color: var(--royal);
+  box-shadow: 5px 5px 0 var(--royal);
+  transform: translate(-2px, -2px);
+  background: #fffdf4;
+}
+.ss__card-caret {
+  position: absolute;
+  left: -17px;
+  top: 50%;
+  margin-top: -8px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-left: 12px solid var(--crimson);
+  opacity: 0;
+  transform: translateX(-5px);
+  transition: opacity 0.15s, transform 0.15s;
+  z-index: 2;
+}
+.ss__card--selected .ss__card-caret {
+  opacity: 1;
+  transform: translateX(0);
+  animation: caretNudge 0.9s ease-in-out infinite alternate;
+}
+.ss__card-head { position: relative; }
+.ss__card-num {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  font-family: var(--font-poster);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 0 6px;
+  line-height: 1.4;
+}
+.ss__card--selected .ss__card-num {
+  background: var(--crimson);
+  color: var(--paper);
+}
+.ss__card-portrait {
+  height: 96px;
+  background: var(--royal-deep);
+  position: relative;
+  overflow: hidden;
+}
+.ss__card-portrait span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-poster);
+  font-size: 2.6rem;
+  color: var(--paper);
+  text-shadow: 3px 3px 0 rgba(16, 16, 24, 0.75);
+}
+/* Stage thumbnails: stages/thumbs/<stage>.jpg in the Assets repo (512x288
+   JPEG, ~30-50 KB each), served via the CDN proxy. Fades in over the letter
+   tile once loaded; a missing thumbnail (404) keeps the letter tile
+   underneath. In the preview panel the halftone-dot overlay prints over
+   the photo (comic texture). */
+.ss__card-portrait img,
+.ss__preview-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.ss__card-portrait img.loaded,
+.ss__preview-portrait img.loaded { opacity: 1; }
+.ss__card-name {
+  padding: 8px 10px 0;
+  font-family: var(--font-poster);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ss__card-desc {
+  padding: 2px 10px 8px;
+  font-size: 0.62rem;
+  color: rgba(16, 22, 64, 0.62);
+  flex: 1;
+}
+.ss__card-download {
+  padding: 4px 10px;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.ss__card-download--ready { background: var(--royal); color: var(--paper); }
+.ss__card-download--downloading { background: var(--ink); color: var(--paper); }
+.ss__card-download--error { background: var(--crimson); color: var(--paper); }
+.ss__card-download--idle { color: rgba(16, 22, 64, 0.55); padding-top: 5px; }
+.ss__card-progress {
+  height: 5px;
+  background: rgba(16, 22, 64, 0.15);
+}
+.ss__card-progress-fill {
+  height: 100%;
+  /* single-ink print bar: crimson stripes over darker crimson */
+  background: repeating-linear-gradient(-55deg, var(--crimson) 0 6px, var(--red-dark) 6px 12px);
+  transition: width 0.3s;
+}
+
+/* Footer — paper deck strip */
+.ss__footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin: 0.9rem -1.5rem 0;
+  padding: 0.75rem 1.5rem;
+  background: var(--paper);
+  border-top: 2px solid rgba(49, 67, 214, 0.35);
+}
+.ss .cs__controls-help { font-weight: 600; }
+/* --- Wipe Transition — comic print run ------------------------------
+   A skewed 3-ink press sweep: crimson lead edge → royal halftone plate →
+   paper tail, separated by ink panel gutters. During the cover a
+   rotated NEXT ISSUE stamp pops on the paper plate, then the whole
+   sheet sweeps away to reveal the new page. */
+#wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  pointer-events: none;
+  overflow: hidden;
+  transform: translateX(-110%);
+}
+#wipe .pane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  transform: skewX(-14deg);
+  border-left: 7px solid var(--ink);
+}
+#wipe .pane:nth-child(1) { background: var(--crimson); left: 0%; }
+#wipe .pane:nth-child(2) {
+  background: var(--royal); left: 33%;
+}
+/* royal plate: drifting print stripes */
+#wipe .pane:nth-child(2)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-55deg, rgba(242, 236, 218, 0.13) 0 10px, transparent 10px 28px);
+}
+#wipe .pane:nth-child(3) { background: var(--paper); left: 66%; }
+/* paper plate: halftone dot field */
+#wipe .pane:nth-child(3)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(16, 22, 64, 0.14) 1.2px, transparent 1.4px);
+  background-size: 13px 13px;
+}
+/* NEXT ISSUE stamp — pops on the paper plate while the sheet is up */
+#wipe .stamp {
+  position: absolute;
+  left: 79%;
+  top: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(0.4);
+  font-family: var(--font-poster);
+  font-size: clamp(1.4rem, 3.2vw, 2.6rem);
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+  white-space: nowrap;
+  background: var(--paper);
+  color: var(--crimson);
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 0.08em 0.5em 0.02em;
+  opacity: 0;
+  transition: opacity 0.1s ease-out, transform 0.16s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+#wipe .stamp::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid rgba(232, 40, 60, 0.45);
+  pointer-events: none;
+}
+/* On the animate-in sweep the sheet needs 0.4s to arrive — hold the pop
+   until it lands so the stamp doesn't fire over the crimson/royal plates. */
+#wipe.active .stamp { transition-delay: 0.3s; }
+#wipe.covered .stamp,
+#wipe.active .stamp,
+#wipe.exiting .stamp {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(1);
+}
+#wipe .flash {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+}
+
+@keyframes wipeIn {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(0%); }
+}
+@keyframes wipeOut {
+  0%   { transform: translateX(0%); }
+  100% { transform: translateX(110%); }
+}
+@keyframes flashBlast {
+  0%, 100% { opacity: 0; }
+  48%, 56% { opacity: 1; }
+}
+
+/* Navigation: cover instantly (no animate-in), then sweep out */
+#wipe.covered { transform: translateX(0%); }
+#wipe.active { animation: wipeIn 0.4s forwards ease-out; }
+#wipe.active .flash { animation: flashBlast 0.4s; }
+#wipe.exiting { animation: wipeOut 0.3s forwards ease-out; }
+
+/* --- Card entrance animation --- */
+@keyframes csCardEnter {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.cs__card--enter {
+  animation: csCardEnter 0.3s forwards;
+}
+
+/* --- Engine canvas: fill entire screen, centered --- */
+/* Engine appends canvas to document.body with id="ikemen-canvas" */
+/* Canvas backing store is 320x240 / 640x480 / 1280x720, but CSS stretches
+   it to fill the viewport. Like Dolmexica: width:100%, height:100% in a
+   full-screen container. image-rendering: pixelated keeps it crisp. */
+canvas#ikemen-canvas {
+  display: block !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  z-index: 1;
+  /* Prevent touch scrolling / pinch-zoom on the canvas */
+  touch-action: none;
+}
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--gray-dark); }
+::-webkit-scrollbar-thumb:hover { background: var(--gray); }
+
+/* --- Footer credit --- */
+.footer-credit {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  color: var(--gray-dark);
+  font-family: var(--font-mono);
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* Short viewports (phones in landscape): the fixed credit collides with
+   mid-flow content (VS cards, stage preview) — drop the watermark. */
+@media (max-height: 500px) {
+  .footer-credit { display: none; }
+}
+
+/* --- Body fighting mode --- */
+body.fighting {
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Old React TouchControls CSS removed — replaced by vanilla JS
+   touch.js which generates its own CSS inline. The fight exit
+   button and safe-area CSS below are still used. */
+
+/* ========================================
+   FIGHT EXIT BUTTON (touch only)
+   ======================================== */
+/* Portrait Game Boy mode: --engine-screen-bottom (set by the canvas fitter
+   in play/page.tsx) marks where the game screen ends. Landscape = 0px →
+   top: 12px exactly as always; portrait → the button docks just below the
+   game screen instead of covering the fight HUD. */
+.fight__exit-touch {
+  position: fixed;
+  top: max(12px, var(--engine-screen-bottom, 0px));
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.65);
+  color: var(--crimson);
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+}
+.fight__exit-touch:active {
+  background: var(--crimson);
+  color: var(--paper);
+  border-color: var(--ink);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.65);
+  transform: translate(2px, 2px);
+}
+
+/* ========================================
+   FULLSCREEN TOGGLE (/local, top right)
+   ========================================
+   Replaces the old RES 4:3/16:9 quick-set chip. Same slot, same ink
+   chip chrome, one icon instead of three labels. The component hides
+   itself where the Fullscreen API is missing (iPhone Safari), so the
+   style never renders a dead control. */
+.fs-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 36px;
+  padding: 0;
+  background: rgba(16, 16, 24, 0.85);
+  color: var(--paper);
+  border: none;
+  cursor: pointer;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.fs-toggle:hover { color: var(--crimson); }
+.fs-toggle--on,
+.fs-toggle--on:hover { color: var(--crimson); }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .fs-toggle {
+    top: 6px;
+    right: 6px;
+    width: 36px;
+    height: 30px;
+  }
+}
+
+/* ========================================
+   MOBILE RESPONSIVE UI
+   ======================================== */
+
+/* Detect touch devices: hide keyboard-only control hints */
+@media (pointer: coarse) {
+  .cs__controls-help { font-size: 0.65rem; }
+}
+
+/* ---- Mobile: ≤ 768px (phones) ---- */
+@media (max-width: 768px) {
+  /* Lobby — see the poster reflow block at the end of this file */
+
+  /* Character select */
+  .cs { padding: 0.5rem 0.5rem 0; }
+  /* clear the fullscreen toggle pinned top-right */
+  .cs__title { padding-top: 34px; }
+  .cs__title-hero { font-size: clamp(2.1rem, 10.5vw, 2.9rem); }
+  .cs__title-pre  { font-size: 0.62rem; letter-spacing: 0.4em; }
+  .cs__title-sub  { font-size: 0.6rem; letter-spacing: 0.28em; }
+  .cs__kicker { font-size: 0.52rem; letter-spacing: 0.3em; gap: 8px; }
+  .cs__kicker-rule { width: 26px; }
+  .cs__reg--tl, .cs__reg--tr { display: none; }
+
+  /* Mode select — 2-up cards, tighter masthead */
+  .ms { padding: 0.9rem 0.75rem 3rem; }
+  .ms__title { margin: 0.7rem auto 0.9rem; }
+  .ms__title-main { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+  .ms__kicker { font-size: 0.52rem; letter-spacing: 0.3em; gap: 8px; }
+  .ms__kicker-rule { width: 26px; }
+  .ms__title-sub { font-size: 0.56rem; letter-spacing: 0.22em; }
+  .ms__grid { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .ms__card { padding: 0.6rem 0.7rem 0.65rem; min-height: 84px; }
+  .ms__card-label { font-size: 0.92rem; }
+  .ms__card-desc { font-size: 0.56rem; }
+  .ms__card-tag { font-size: 0.46rem; letter-spacing: 0.14em; }
+  .ms__difficulty { margin-top: 0.9rem; }
+  .ms__hint { margin-top: 0.7rem; }
+
+  /* Group select — 2-up cards, tighter masthead (mirrors mode select) */
+  .gs { padding: 0.9rem 0.75rem 3rem; }
+  .gs__title { margin: 0.7rem auto 0.9rem; }
+  .gs__title-main { font-size: clamp(1.7rem, 8vw, 2.4rem); }
+  .gs__kicker { font-size: 0.52rem; letter-spacing: 0.3em; gap: 8px; }
+  .gs__kicker-rule { width: 26px; }
+  .gs__title-sub { font-size: 0.56rem; letter-spacing: 0.22em; }
+  .gs__grid { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .gs__card { padding: 0.6rem 0.7rem 0.65rem; min-height: 84px; }
+  .gs__card-label { font-size: 0.92rem; }
+  .gs__card-desc { font-size: 0.56rem; }
+  .gs__card-tag { font-size: 0.46rem; letter-spacing: 0.14em; }
+  .gs__hint { margin-top: 0.7rem; }
+
+  /* Difficulty bar — also scrollable */
+  .cs__difficulty-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    margin-bottom: 0.4rem;
+  }
+  .cs__difficulty-bar::-webkit-scrollbar { display: none; }
+  .cs__diff-btn {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+    min-height: 36px;
+  }
+
+  /* VS bar — poster plates, compact */
+  .cs__vs-bar {
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+  .cs__plate {
+    width: min(46vw, 200px);
+  }
+  .cs__plate-art { height: 58px; }
+  .cs__plate-letter { font-size: 2rem; }
+  .cs__plate-stamp { font-size: 0.66rem; right: 5px; }
+  .cs__plate-meta { padding: 0.3rem 0.4rem 0.38rem; }
+  .cs__player-tag-name { font-size: 0.82rem; max-width: 100%; }
+  .cs__player-tag-label { font-size: 0.5rem; letter-spacing: 0.16em; }
+  .cs__player-tag-status { font-size: 0.46rem; letter-spacing: 0.18em; }
+  .cs__vs { font-size: 1.3rem; }
+
+  /* Grid — tighter gaps (height comes from the flex column; no max-height) */
+  .cs__grid { gap: 2px; }
+  .cs__card-info { font-size: 0.5rem; padding: 1px 2px; }
+  .cs__card-download { font-size: 0.5rem; padding: 1px; }
+  .cs__card-cursor { font-size: 0.48rem; padding: 1px 5px; }
+  .cs__card-stamp { font-size: 0.6rem; padding: 0 4px; top: 34%; }
+
+  /* Disable hover lift on touch (sticks after tap) */
+  .cs__card:hover { transform: none; }
+  .cs__card--locked { transform: translateY(-3px); }
+
+  /* Footer — stack, big FIGHT button */
+  .cs__footer {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.55rem;
+    margin: 0.4rem -0.5rem 0;
+  }
+  .cs__controls-help { text-align: center; }
+  .cs__footer-btns {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .cs__btn-back {
+    padding: 0.8rem 1.5rem;
+    font-size: 0.85rem;
+    min-height: 48px;
+    flex: 1;
+  }
+  .cs__btn-fight {
+    padding: 0.8rem 2.5rem;
+    font-size: 1.1rem;
+    min-height: 48px;
+    flex: 2;
+  }
+
+  /* Stage select */
+  .ss { padding: 0.5rem 0.5rem 0; }
+  .ss__title { margin-bottom: 0.65rem; padding-top: 34px; }
+  .ss__title-main { font-size: clamp(2.1rem, 10.5vw, 2.9rem); }
+  .ss__kicker { font-size: 0.52rem; letter-spacing: 0.3em; gap: 8px; }
+  .ss__reg-tl, .ss__reg-tr { display: none; }
+  .ss__preview {
+    padding: 0.55rem;
+    gap: 0.7rem;
+    margin-bottom: 0.75rem;
+    filter: drop-shadow(4px 4px 0 var(--crimson));
+  }
+  .ss__preview::after { display: none; }
+  .ss__preview-portrait { width: 64px; height: 56px; }
+  .ss__preview-portrait span { font-size: 2rem; }
+  .ss__preview-name { font-size: 1.05rem; }
+  .ss__grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 0.25rem 0.25rem 0.25rem 16px;
+  }
+  .ss__card { min-height: 138px; box-shadow: 3px 3px 0 var(--ink); }
+  .ss__card--selected { box-shadow: 4px 4px 0 var(--royal); }
+  .ss__card-caret { left: -13px; margin-top: -6px; border-width: 6px; border-left-width: 9px; }
+  .ss__card-portrait { height: 74px; }
+  .ss__card-portrait span { font-size: 2rem; }
+  .ss__card-num { font-size: 0.68rem; top: 4px; left: 4px; }
+  .ss__card-name { font-size: 0.82rem; padding: 5px 7px 0; }
+  .ss__card-desc { font-size: 0.55rem; padding: 0 7px 4px; }
+  .ss__card-download { font-size: 0.52rem; padding: 3.5px 7px; }
+  .ss__footer {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.55rem;
+    margin: 0.6rem -0.5rem 0;
+  }
+  .ss__footer .cs__footer-btns { width: 100%; }
+
+  /* Resolution toggle (top-right) — compact on mobile */
+  .cs__diff-btn { padding: 0.3rem 0.6rem; font-size: 0.6rem; }
+}
+
+/* ---- Small phones: ≤ 600px ----
+   The mode/roster chip rails always overflow here — print an edge fade
+   so the cut-off chip reads as "more this way", not as a broken layout.
+   (Between 600-768px the chips fit, so no fade — it would be a lie.) */
+@media (max-width: 600px) {
+  .cs__difficulty-bar {
+    padding-right: 8px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), rgba(0, 0, 0, 0.3) calc(100% - 9px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), rgba(0, 0, 0, 0.3) calc(100% - 9px), transparent 100%);
+  }
+}
+
+/* ---- Mobile: ≤ 480px (small phones) ---- */
+@media (max-width: 480px) {
+  /* keep the masthead kicker clear of the fullscreen toggle */
+  .cs__title,
+  .ss__title { padding-top: 46px; }
+  .cs__kicker,
+  .ss__kicker { font-size: 0.44rem; letter-spacing: 0.16em; gap: 5px; }
+  .cs__kicker .cs__kicker-rule,
+  .ss__kicker .cs__kicker-rule { width: 14px; }
+  /* Grid columns follow the base ladder (5 cols at ≤600, 4 at ≤400) —
+     the old forced 3-col !important fought it and is gone. */
+  .ss__grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Mode select — tighter still, no fullscreen toggle to dodge here */
+  .ms__title-main { font-size: 1.8rem; }
+  .ms__card { padding: 0.55rem 0.6rem 0.6rem; min-height: 78px; }
+  .ms__card-label { font-size: 0.85rem; }
+  .ms__card-desc { font-size: 0.52rem; }
+  .ms__footer { gap: 0.7rem; }
+
+  /* Group select — same tightening */
+  .gs__title-main { font-size: 1.8rem; }
+  .gs__card { padding: 0.55rem 0.6rem 0.6rem; min-height: 78px; }
+  .gs__card-label { font-size: 0.85rem; }
+  .gs__card-desc { font-size: 0.52rem; }
+  .gs__footer { gap: 0.7rem; }
+
+  /* VS bar — make tags smaller */
+  .cs__player-tag-label { font-size: 0.55rem; }
+  .cs__player-tag-name { font-size: 0.65rem; }
+  .cs__player-tag-status { font-size: 0.5rem; }
+  .cs__player-tag-portrait { width: 34px; height: 34px; }
+}
+
+/* ---- Landscape phones (short height) ---- */
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Compact chrome — the grid must stay the biggest element on screen */
+  .cs { padding-top: 0.25rem; }
+  .cs__title { margin-bottom: 0.15rem; }
+  .cs__title-hero { font-size: 1.2rem; }
+  .cs__title-pre { font-size: 0.5rem; }
+  .cs__title-sub { display: none; }
+  .cs__toolbar { margin-bottom: 0.15rem; gap: 0.15rem 0.5rem; }
+  .cs__diff-btn { padding: 0.2rem 0.55rem; font-size: 0.55rem; box-shadow: 2px 2px 0 var(--ink); }
+  .cs__vs-bar { margin-bottom: 0.15rem; }
+  .cs__plate-art { height: 36px; }
+  .cs__player-tag-name { font-size: 0.72rem; }
+  .cs__vs { font-size: 1.1rem; }
+  .cs__step { margin-bottom: 0.15rem; padding: 0.15rem 0.7rem; }
+  .cs__footer { padding: 0.25rem 1rem; }
+
+  /* Mode select — one compact band; the blurb/hints drop, cards slim */
+  .ms { padding: 0.5rem 1rem 2.2rem; }
+  .ms__title { margin: 0.15rem auto 0.5rem; }
+  .ms__title-main { font-size: 1.5rem; margin: 0.15rem 0 0.2rem; }
+  .ms__title-sub { display: none; }
+  .ms__kicker { font-size: 0.46rem; letter-spacing: 0.24em; gap: 6px; }
+  .ms__kicker-rule { width: 18px; }
+  .ms__grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.45rem; }
+  .ms__card { padding: 0.45rem 0.65rem 0.5rem; gap: 0.18rem; }
+  .ms__card-desc { display: none; }
+  .ms__card-tag { font-size: 0.44rem; padding: 0.12rem 0.4rem; }
+  .ms__difficulty { margin-top: 0.55rem; }
+  .ms__footer { padding-top: 0.6rem; }
+  .ms__hint { display: none; }
+
+  /* Group select — the same compact band, except the subtitle STAYS:
+     in the online spectate flow it is the "YOUR OPPONENT IS CHOOSING…"
+     note, and the short-landscape band is exactly where online phone
+     players wait. Slimmer type keeps it one line. */
+  .gs { padding: 0.5rem 1rem 2.2rem; }
+  .gs__title { margin: 0.15rem auto 0.5rem; }
+  .gs__title-main { font-size: 1.5rem; margin: 0.15rem 0 0.2rem; }
+  .gs__title-sub {
+    font-size: 0.5rem;
+    letter-spacing: 0.18em;
+    margin-top: 0.2rem;
+  }
+  .gs__kicker { font-size: 0.46rem; letter-spacing: 0.24em; gap: 6px; }
+  .gs__kicker-rule { width: 18px; }
+  .gs__grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.45rem; }
+  .gs__card { padding: 0.45rem 0.65rem 0.5rem; gap: 0.18rem; }
+  .gs__card-desc { display: none; }
+  .gs__card-tag { font-size: 0.44rem; padding: 0.12rem 0.4rem; }
+  .gs__footer { padding-top: 0.6rem; }
+  .gs__hint { display: none; }
+}
+
+/* ---- Fight exit button: landscape orientation tweaks ---- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .fight__exit-touch {
+    top: 4px;
+    right: 4px;
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+}
+
+/* ---- Safe area insets for fight exit button (notch / dynamic island) ---- */
+/* touch.js handles its own safe-area insets via CSS env() variables. */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .fight__exit-touch {
+    top: max(calc(12px + env(safe-area-inset-top)), var(--engine-screen-bottom, 0px));
+    right: calc(12px + env(safe-area-inset-right));
+  }
+}
+
+/* ========================================
+   SETTINGS MENU
+   ======================================== */
+.settings {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  position: relative;
+  color: var(--white);
+}
+.settings__bg-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.settings__loading,
+.settings__error {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  color: var(--gray);
+  z-index: 1;
+}
+.settings__error-hint {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  color: var(--gray-dark);
+  max-width: 400px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+/* Title */
+.settings__title {
+  text-align: center;
+  margin-bottom: 0.75rem;
+  z-index: 1;
+}
+.settings__title-main {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  color: var(--white);
+  -webkit-text-stroke: 2px var(--black);
+  paint-order: stroke fill;
+  text-shadow: 4px 4px 0 var(--red);
+}
+.settings__title-sub {
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--cyan);
+  font-weight: 700;
+  margin-top: 0.25rem;
+}
+
+/* Tabs — grouped by category */
+.settings__tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  z-index: 1;
+}
+.settings__tab-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.settings__tab-group + .settings__tab-group::before {
+  content: '';
+  width: 1px;
+  height: 20px;
+  background: var(--gray-dark);
+  margin: 0 6px;
+}
+.settings__tab-category {
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: var(--gray-dark);
+  font-weight: 600;
+  margin-right: 4px;
+  text-transform: uppercase;
+}
+.settings__tab {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--gray-dark);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font-display);
+}
+.settings__tab:hover {
+  color: var(--white);
+  border-color: var(--white);
+}
+.settings__tab--active {
+  background: var(--red);
+  color: var(--white);
+  border-color: var(--red);
+}
+.settings__tab--debug {
+  color: var(--gray-dark);
+  border-color: var(--gray-dark);
+  border-style: dashed;
+}
+.settings__tab--debug:hover {
+  color: var(--gray);
+  border-color: var(--gray);
+}
+.settings__tab--debug.settings__tab--active {
+  background: var(--gray-dark);
+  color: var(--white);
+  border-color: var(--gray-dark);
+  border-style: solid;
+}
+
+/* Body */
+.settings__body {
+  flex: 1;
+  overflow-y: auto;
+  z-index: 1;
+  padding: 0 0.5rem;
+  max-height: 70vh;
+}
+
+/* Row */
+.settings__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid rgba(123,123,123,0.15);
+  min-height: 48px;
+}
+.settings__row--disabled {
+  opacity: 0.4;
+}
+.settings__row-label {
+  flex: 1;
+  min-width: 0;
+}
+.settings__row-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--white);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.settings__row-hint {
+  font-size: 0.7rem;
+  color: var(--gray);
+  margin-top: 0.2rem;
+  line-height: 1.4;
+}
+.settings__row-control {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 180px;
+}
+.settings__row-control--na {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--gray-dark);
+}
+
+/* Reload badge (⟳ icon next to label) */
+.settings__reload-badge {
+  display: inline-block;
+  color: var(--crimson);
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+/* Toggle */
+.settings__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 4px 10px 4px 4px;
+  background: var(--gray-dark);
+  border: 1px solid var(--gray);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 80px;
+  justify-content: flex-start;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  font-family: var(--font-display);
+}
+.settings__toggle--on {
+  background: rgba(49, 67, 214, 0.15);
+  border-color: var(--cyan);
+}
+.settings__toggle-knob {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background: var(--gray);
+  border-radius: 50%;
+  transition: transform 0.15s, background 0.15s;
+}
+.settings__toggle--on .settings__toggle-knob {
+  background: var(--cyan);
+  transform: translateX(20px);
+}
+.settings__toggle-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gray);
+  text-transform: uppercase;
+  min-width: 24px;
+}
+.settings__toggle--on .settings__toggle-label {
+  color: var(--cyan);
+}
+
+/* Slider */
+.settings__slider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+.settings__slider-input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  background: var(--gray-dark);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.settings__slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--cyan);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--black);
+}
+.settings__slider-input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--cyan);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--black);
+}
+.settings__slider-value {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  min-width: 36px;
+  text-align: right;
+}
+
+/* Select */
+.settings__select {
+  background: var(--black-soft);
+  color: var(--white);
+  border: 1px solid var(--gray-dark);
+  padding: 0.35rem 0.6rem;
+  font-size: 0.8rem;
+  font-family: var(--font-display);
+  border-radius: 2px;
+  cursor: pointer;
+  min-width: 180px;
+}
+.settings__select:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+.settings__select option {
+  background: var(--black);
+  color: var(--white);
+}
+
+/* Number / Text */
+.settings__number,
+.settings__text {
+  background: var(--black-soft);
+  color: var(--white);
+  border: 1px solid var(--gray-dark);
+  padding: 0.35rem 0.6rem;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  border-radius: 2px;
+  min-width: 120px;
+}
+.settings__number:focus,
+.settings__text:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+/* KeyBind — keyboard remapping button */
+.settings__keybind {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.settings__keybind-btn {
+  padding: 0.5rem 1.2rem;
+  min-width: 110px;
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--black-soft);
+  color: var(--white);
+  border: 2px solid var(--gray-dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.settings__keybind-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.settings__keybind-btn--capturing {
+  background: rgba(49, 67, 214, 0.15);
+  color: var(--cyan);
+  border-color: var(--cyan);
+  animation: keybind-pulse 1s ease-in-out infinite;
+}
+@keyframes keybind-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(49, 67, 214, 0.6); }
+  50%      { box-shadow: 0 0 0 6px rgba(49, 67, 214, 0); }
+}
+.settings__keybind-btn--stale {
+  border-color: var(--crimson);
+  color: var(--crimson);
+}
+.settings__keybind-stale,
+.settings__keybind-error {
+  font-size: 0.65rem;
+  color: var(--paper-dim);
+  font-family: var(--font-mono);
+  text-align: right;
+  max-width: 200px;
+  line-height: 1.3;
+}
+.settings__keybind-error {
+  color: var(--red);
+}
+
+/* Footer */
+.settings__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.5rem;
+  z-index: 1;
+  flex-wrap: wrap;
+}
+.settings__footer-status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.settings__badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+.settings__badge--warn {
+  background: rgba(232, 40, 60, 0.18);
+  color: var(--crimson);
+  border: 1px solid var(--crimson);
+}
+.settings__badge--info {
+  background: rgba(49, 67, 214, 0.15);
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+}
+.settings__badge--ok {
+  background: rgba(67, 160, 88, 0.15);
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+.settings__footer-btns {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.settings__btn {
+  padding: 0.5rem 1.2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--gray-dark);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font-display);
+}
+.settings__btn:hover {
+  color: var(--white);
+  border-color: var(--white);
+}
+.settings__btn--back { color: var(--gray); }
+.settings__btn--discard { color: var(--paper); border-color: var(--paper); }
+.settings__btn--reset { color: var(--red); border-color: var(--red); }
+.settings__btn--save {
+  background: var(--red);
+  color: var(--white);
+  border-color: var(--red);
+  font-weight: 900;
+}
+.settings__btn--save:hover:not(:disabled) {
+  background: var(--white);
+  color: var(--red);
+  border-color: var(--white);
+}
+.settings__btn--save:disabled {
+  background: var(--gray-dark);
+  color: var(--gray);
+  border-color: var(--gray-dark);
+  cursor: not-allowed;
+}
+
+/* ========================================
+   SETTINGS — MOBILE RESPONSIVE
+   ======================================== */
+@media (max-width: 768px) {
+  .settings { padding: 0.5rem; }
+  .settings__title { margin-bottom: 0.5rem; }
+  .settings__title-main { font-size: 1.5rem; }
+
+  /* Tabs → horizontal scroll instead of wrap. The 4 tab groups total
+     ~830px so the rail always overflows on phones — edge fade marks it
+     as a swipe rail. */
+  .settings__tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    padding-bottom: 4px;
+    margin-bottom: 0.5rem;
+    padding-right: 8px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), rgba(0, 0, 0, 0.3) calc(100% - 9px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), rgba(0, 0, 0, 0.3) calc(100% - 9px), transparent 100%);
+  }
+  .settings__tabs::-webkit-scrollbar { display: none; }
+  .settings__tab {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.65rem;
+    flex-shrink: 0;
+    min-height: 36px;
+  }
+
+  .settings__body { max-height: 60vh; padding: 0; }
+
+  /* Rows stack vertically on narrow screens */
+  .settings__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    padding: 0.5rem 0.25rem;
+  }
+  .settings__row-name { font-size: 0.8rem; }
+  .settings__row-hint { font-size: 0.65rem; }
+  .settings__row-control {
+    width: 100%;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+
+  /* Sliders and selects fill width */
+  .settings__slider { width: 100%; }
+  .settings__select,
+  .settings__number,
+  .settings__text {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Footer stacks */
+  .settings__footer {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .settings__footer-btns {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .settings__btn {
+    padding: 0.7rem 1rem;
+    font-size: 0.7rem;
+    flex: 1;
+    min-height: 44px;
+  }
+  .settings__btn--save {
+    flex: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .settings__title-main { font-size: 1.25rem; }
+  .settings__row-name { font-size: 0.75rem; }
+}
+
+/* ========================================
+   SETTINGS — paper poster skin (scoped overrides)
+   Appended AFTER the base settings block so it wins the cascade without
+   touching the original rules. Row/control mechanics and the pseudo-key
+   navigation are untouched — only surfaces and ink change.
+   ======================================== */
+.settings {
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+.settings .settings__bg-grid {
+  background-image: radial-gradient(rgba(16,16,24,0.09) 1.2px, transparent 1.4px) !important;
+  background-size: 13px 13px !important;
+  opacity: 0.55;
+}
+.settings__loading,
+.settings__error { color: #5c5747; }
+.settings__error-hint { color: #7a7460; }
+.settings__title-main {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-style: normal;
+  color: var(--royal);
+  -webkit-text-stroke: 0;
+  text-shadow: 4px 4px 0 var(--crimson);
+}
+.settings__title-sub { color: var(--ink); }
+.settings__tab-category { color: #7a7460; }
+.settings__tab { background: var(--paper); color: #5c5747; border-color: rgba(16,16,24,0.4); }
+.settings__tab:hover { color: var(--ink); border-color: var(--ink); }
+.settings__tab--active { background: var(--crimson); color: var(--paper); border-color: var(--crimson); }
+.settings__tab--debug { color: rgba(16,16,24,0.45); border-color: rgba(16,16,24,0.3); }
+.settings__tab--debug:hover { color: var(--ink); border-color: rgba(16,16,24,0.5); }
+.settings__tab--debug.settings__tab--active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.settings__tab-group + .settings__tab-group::before { background: rgba(16,16,24,0.2); }
+.settings__row { border-bottom-color: rgba(16,16,24,0.15); }
+.settings__row-name { color: var(--ink); }
+.settings__row-hint { color: #7a7460; }
+.settings__row-control--na { color: rgba(16,16,24,0.4); }
+.settings__reload-badge { color: var(--royal); }
+.settings__toggle { background: var(--paper-dim); border-color: rgba(16,16,24,0.45); }
+.settings__toggle--on { background: rgba(49,67,214,0.12); border-color: var(--royal); }
+.settings__toggle-knob { background: #9a947e; }
+.settings__toggle--on .settings__toggle-knob { background: var(--royal); }
+.settings__toggle-label { color: #7a7460; }
+.settings__toggle--on .settings__toggle-label { color: var(--royal); }
+.settings__slider-input { background: rgba(16,16,24,0.25); }
+.settings__slider-input::-webkit-slider-thumb {
+  background: var(--royal);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+.settings__slider-input::-moz-range-thumb {
+  background: var(--royal);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+.settings__slider-value { color: var(--royal); }
+.settings__select,
+.settings__number,
+.settings__text {
+  background: var(--paper-dim);
+  color: var(--ink);
+  border: 1px solid rgba(16,16,24,0.45);
+}
+.settings__select:focus,
+.settings__number:focus,
+.settings__text:focus { border-color: var(--royal); }
+.settings__select option { background: var(--paper); color: var(--ink); }
+.settings__keybind-btn {
+  background: var(--paper-dim);
+  color: var(--ink);
+  border-color: rgba(16,16,24,0.5);
+}
+.settings__keybind-btn:hover { border-color: var(--royal); color: var(--royal); }
+.settings__keybind-btn--capturing {
+  background: rgba(49,67,214,0.12);
+  color: var(--royal);
+  border-color: var(--royal);
+  animation: keybind-pulse 1s ease-in-out infinite;
+}
+@keyframes keybind-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(49,67,214,0.55); }
+  50%      { box-shadow: 0 0 0 6px rgba(49,67,214,0); }
+}
+.settings__keybind-stale { color: var(--royal); }
+.settings__keybind-error { color: var(--crimson); }
+.settings__badge--warn { background: rgba(232,40,60,0.12); color: var(--crimson); border: 1px solid var(--crimson); }
+.settings__badge--info { background: rgba(49,67,214,0.12); color: var(--royal); border: 1px solid var(--royal); }
+.settings__badge--ok { background: rgba(67,160,88,0.15); color: #2c7040; border: 1px solid #2c7040; }
+.settings__btn { background: var(--paper); color: #5c5747; border-color: rgba(16,16,24,0.4); }
+.settings__btn:hover { color: var(--ink); border-color: var(--ink); }
+.settings__btn--back { color: #5c5747; }
+.settings__btn--discard { color: var(--royal); border-color: var(--royal); }
+.settings__btn--reset { color: var(--crimson); border-color: var(--crimson); }
+.settings__btn--save {
+  background: var(--crimson);
+  color: var(--paper);
+  border-color: var(--crimson);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .settings__btn--save:hover:not(:disabled) {
+    background: var(--red-dark);
+    color: var(--paper);
+    border-color: var(--red-dark);
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+}
+.settings__btn--save:disabled {
+  background: var(--paper-dim);
+  color: rgba(16,16,24,0.35);
+  border-color: rgba(16,16,24,0.25);
+  box-shadow: none;
+  transform: none;
+}
+.settings .footer-credit { color: rgba(16,16,24,0.42); }
+
+/* ========================================
+   SETTINGS — short viewports (phones in landscape, ~390px tall)
+   The default stack (title + tabs + 60vh body + footer in flow) is
+   ~525px tall here: SAVE/BACK land below the fold and rows scroll in
+   a second, nested context. Cap the page to the viewport instead,
+   keep the tab rail on one scrollable line, and let the rows region
+   be the single scroll area with the footer acting as an
+   always-visible action bar.
+   ======================================== */
+@media (max-height: 500px) {
+  .settings {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .settings__title { margin-bottom: 0.25rem; }
+  .settings__title-main { font-size: 1.25rem; }
+  .settings__title-sub { margin-top: 0.1rem; }
+  .settings__tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-bottom: 0.4rem;
+  }
+  .settings__tabs::-webkit-scrollbar { display: none; }
+  .settings__body {
+    max-height: none;
+    flex: 1;
+    min-height: 0;
+  }
+  .settings__footer { padding: 0.5rem 0.5rem 0.6rem; }
+}
+
+/* ========================================
+   PROGRESS SCREEN (between fights)
+   ======================================== */
+.progress {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 2rem;
+  background: var(--paper);
+  overflow: hidden;
+}
+.progress .progress__bg-grid {
+  background-image: radial-gradient(rgba(16,16,24,0.09) 1.2px, transparent 1.4px) !important;
+  background-size: 13px 13px !important;
+  opacity: 0.55;
+}
+.progress__bg-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.progress__loading {
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  color: var(--gray);
+}
+.progress__content {
+  text-align: center;
+  z-index: 1;
+  max-width: 500px;
+}
+.progress__mode {
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  color: var(--cyan);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.progress__title {
+  font-family: var(--font-poster);
+  font-size: clamp(2.8rem, 7vw, 4.6rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--royal);
+  line-height: 0.92;
+  text-shadow: 4px 4px 0 var(--crimson);
+  margin-bottom: 0.5rem;
+  animation: progressTitleIn 0.5s ease-out;
+}
+@keyframes progressTitleIn {
+  from { opacity: 0; transform: scale(0.5); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.progress__subtitle {
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+  color: #5c5747;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+}
+.progress__stats {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.progress__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.progress__stat-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: #7a7460;
+  font-weight: 700;
+}
+.progress__stat-value {
+  font-size: 2.2rem;
+  font-weight: 400;
+  color: var(--ink);
+  font-family: var(--font-poster);
+  line-height: 1;
+}
+.progress__next {
+  background: var(--paper-dim);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(16,16,24,0.8);
+  padding: 1rem 2rem;
+  margin-bottom: 1.5rem;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+.progress__next-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: #7a7460;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+}
+.progress__next-name {
+  font-family: var(--font-poster);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--royal);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.progress__stage {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.progress__stage-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.progress__rules {
+  font-size: 0.68rem;
+  color: #5c5747;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.25rem;
+  max-width: 460px;
+  line-height: 1.5;
+}
+.progress__stat-value--p1 {
+  color: var(--red);
+  font-size: 1rem;
+}
+/* Progress dots indicator */
+.progress__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 1.5rem;
+  font-size: 1.2rem;
+  font-family: var(--font-mono);
+}
+.progress__dot-group {
+  display: inline-flex;
+  align-items: center;
+}
+.progress__dot {
+  display: inline-block;
+  transition: color 0.2s;
+}
+.progress__dot--done { color: var(--green); }
+.progress__dot--current { color: var(--crimson); animation: dotPulse 1s ease-in-out infinite; }
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+.progress__dot-line {
+  color: rgba(16,16,24,0.3);
+  margin: 0 2px;
+}
+
+.progress__countdown {
+  font-size: 0.85rem;
+  color: var(--crimson);
+  letter-spacing: 0.15em;
+  margin-bottom: 1.5rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.progress__buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+.progress__btn {
+  padding: 0.7rem 2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: none;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  cursor: pointer;
+  font-family: var(--font-display);
+  transition: all 0.15s;
+}
+.progress__btn--quit {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(16,16,24,0.8);
+}
+@media (hover: hover) {
+  .progress__btn--quit:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 rgba(16,16,24,0.8);
+  }
+}
+.progress__btn--next {
+  background: var(--crimson);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+@media (hover: hover) {
+  .progress__btn--next:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+}
+
+/* ========================================
+   RESULTS SCREEN (victory/defeat) — paper poster
+   ======================================== */
+.results {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 2rem;
+  background: var(--paper);
+  overflow: hidden;
+}
+.results__bg-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.55;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(16,16,24,0.09) 1.2px, transparent 1.4px) !important;
+  background-size: 13px 13px !important;
+}
+.results__content {
+  text-align: center;
+  z-index: 1;
+  max-width: 500px;
+}
+.results__mode {
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  color: var(--royal);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+.results__title {
+  font-family: var(--font-poster);
+  font-size: clamp(3.4rem, 9vw, 5.6rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  margin-bottom: 2rem;
+  animation: resultsTitleIn 0.6s ease-out;
+}
+@keyframes resultsTitleIn {
+  from { opacity: 0; transform: scale(0.3) rotate(-5deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0); }
+}
+.results__title--win {
+  color: var(--royal);
+  text-shadow: 5px 5px 0 var(--crimson);
+}
+.results__title--lose {
+  color: var(--crimson);
+  text-shadow: 5px 5px 0 var(--ink);
+}
+.results__subtitle {
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  color: #5c5747;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: -1rem;
+  margin-bottom: 2rem;
+}
+.results__stats {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.results__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--paper-dim);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(16,16,24,0.8);
+  padding: 0.7rem 1.4rem;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.results__stat-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: #7a7460;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.results__stat-value {
+  font-size: 2.4rem;
+  font-weight: 400;
+  color: var(--ink);
+  font-family: var(--font-poster);
+  line-height: 1;
+}
+.results__buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.results__btn {
+  padding: 0.8rem 2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: none;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  cursor: pointer;
+  font-family: var(--font-display);
+  transition: all 0.15s;
+}
+.results__btn--again {
+  background: var(--crimson);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+@media (hover: hover) {
+  .results__btn--again:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+}
+.results__btn--lobby {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 rgba(16,16,24,0.35);
+}
+@media (hover: hover) {
+  .results__btn--lobby:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 rgba(16,16,24,0.35);
+  }
+}
+
+/* Mobile responsive for progress + results */
+@media (max-width: 768px) {
+  .progress__stats, .results__stats {
+    gap: 1rem;
+  }
+  .progress__stat-value, .results__stat-value {
+    font-size: 1.5rem;
+  }
+  .progress__buttons, .results__buttons {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .progress__btn, .results__btn {
+    width: 100%;
+    padding: 0.8rem 1.5rem;
+  }
+}
+
+/* ========================================
+   ABOUT PAGE — paper poster
+   ======================================== */
+.about {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  position: relative;
+  background: var(--paper);
+}
+.about .bg-grid {
+  background-image: radial-gradient(rgba(16,16,24,0.08) 1.2px, transparent 1.4px);
+  background-size: 13px 13px;
+}
+/* corner registration marks */
+.about__reg {
+  position: absolute; width: 15px; height: 15px; opacity: 0.7; pointer-events: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 15px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 15px no-repeat;
+  color: var(--royal);
+}
+.about__reg--tl { top: 14px; left: 16px; }
+.about__reg--tr { top: 14px; right: 16px; }
+.about__content {
+  max-width: 640px;
+  width: 100%;
+  z-index: 1;
+}
+.about__masthead {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 1.4rem;
+}
+.about__masthead em { font-style: normal; color: var(--crimson); }
+.about__title {
+  font-family: var(--font-poster);
+  font-size: clamp(2.6rem, 6.5vw, 4.2rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--royal);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-shadow: 0.05em -0.03em 0 var(--crimson);
+  margin-bottom: 1rem;
+}
+/* striped contrail divider under the headline */
+.about__ribbon {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  margin-bottom: 0.7rem;
+}
+.about__ribbon-stripe {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg,
+    var(--crimson) 0 26px,
+    var(--paper) 26px 34px,
+    var(--royal) 34px 60px,
+    var(--paper) 60px 68px);
+}
+.about__subtitle {
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  color: var(--ink);
+  font-weight: 700;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+}
+.about__section {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.1rem;
+  background: var(--paper-dim);
+  border: 2px solid var(--ink);
+  border-left: 6px solid var(--royal);
+  box-shadow: 4px 4px 0 rgba(16,16,24,0.75);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+.about__section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--royal);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.about__section-num {
+  color: var(--crimson);
+  font-family: var(--font-poster);
+  letter-spacing: 0.08em;
+}
+.about__section-caret {
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid var(--crimson);
+}
+.about__section-body {
+  font-size: 0.85rem;
+  color: #3c3828;
+  line-height: 1.6;
+}
+.about__section-body div {
+  margin-top: 0.2rem;
+}
+.about__buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+/* ========================================
+   MATCH PREPARATION SCREEN — comic VS splash
+   Paper backdrop with print-shop halftone, split by two diagonal
+   print wedges (crimson under P1, royal under P2), Anton names in
+   ink, giant misregistered VS, portraits in ink comic panels.
+   ======================================== */
+.match-prep {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 2rem;
+  background-color: var(--paper);
+  /* print-shop halftone field (matches the settings/about paper texture) */
+  background-image: radial-gradient(rgba(16, 16, 24, 0.1) 1.2px, transparent 1.4px);
+  background-size: 13px 13px;
+  color: var(--ink);
+  overflow: hidden;
+}
+/* Diagonal print wedges — flat color fields, transform-free (static) */
+.match-prep::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -18%;
+  width: 52%;
+  background: rgba(232, 40, 60, 0.16);
+  transform: skewX(-14deg);
+  pointer-events: none;
+}
+.match-prep::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  right: -18%;
+  width: 52%;
+  background: rgba(49, 67, 214, 0.2);
+  transform: skewX(-14deg);
+  pointer-events: none;
+}
+.match-prep__bg-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.match-prep__content {
+  text-align: center;
+  z-index: 1;
+  max-width: 600px;
+  width: 100%;
+}
+.match-prep__mode {
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  color: var(--cyan);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.match-prep__fight-num {
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--crimson);
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+.match-prep__vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+}
+.match-prep__player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 150px;
+}
+.match-prep__player--p1 { border-left: 4px solid var(--p1-color); padding-left: 1rem; }
+.match-prep__player--p2 { border-right: 4px solid var(--p2-color); padding-right: 1rem; }
+.match-prep__player-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--gray);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.match-prep__player--p1 .match-prep__player-label { color: var(--p1-color); }
+.match-prep__player--p2 .match-prep__player-label { color: var(--p2-color); }
+.match-prep__player-name {
+  font-family: var(--font-poster);
+  font-size: 1.55rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+  line-height: 1;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* VS portraits — the 256px big-portrait PNGs, the showpiece of this screen.
+   Ink comic panels on the paper page. */
+.match-prep__portrait-box {
+  width: 180px;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 rgba(16, 16, 24, 0.3);
+  overflow: hidden;
+}
+.match-prep__player--p1 .match-prep__portrait-box { border-left: 3px solid var(--p1-color); }
+.match-prep__player--p2 .match-prep__portrait-box { border-right: 3px solid var(--p2-color); }
+.match-prep__portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.match-prep__portrait.loaded { opacity: 1; }
+/* Letter tile when a character has no extracted portrait */
+.match-prep__portrait-fallback {
+  font-family: var(--font-poster);
+  font-size: 3.2rem;
+  color: var(--paper);
+  opacity: 0.45;
+}
+@media (max-width: 560px) {
+  .match-prep__portrait-box { width: 118px; height: 118px; }
+  .match-prep__vs { gap: 1rem; }
+}
+.match-prep__vs-text {
+  font-family: var(--font-poster);
+  font-size: clamp(3rem, 8vw, 4.6rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--ink);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 5px 5px 0 var(--crimson);
+}
+.match-prep__stage {
+  margin-bottom: 1.5rem;
+  padding: 0.7rem 1.6rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(16, 16, 24, 0.35);
+  display: inline-block;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+.match-prep__stage-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: #7a7460;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+}
+.match-prep__stage-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.match-prep__player-status {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  font-weight: 600;
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+}
+.match-prep__rules {
+  font-size: 0.7rem;
+  color: var(--gray);
+  letter-spacing: 0.08em;
+  margin-bottom: 1.5rem;
+  max-width: 480px;
+  line-height: 1.5;
+}
+.match-prep__buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+.match-prep__auto-hint {
+  font-size: 0.65rem;
+  color: var(--gray-dark);
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+}
+
+/* Roster/stage list fetch failure — retry affordance (spec Section 33) */
+.cs__roster-error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+.cs__roster-error-msg {
+  font-size: 0.7rem;
+  color: var(--red);
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+  max-width: 420px;
+  overflow-wrap: anywhere;
+}
+
+/* Mobile responsive for match-prep */
+@media (max-width: 768px) {
+  .match-prep__vs {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .match-prep__player {
+    min-width: 0;
+    width: 100%;
+  }
+  .match-prep__player--p1 { border-left: none; border-top: 4px solid var(--p1-color); padding: 0.5rem; }
+  .match-prep__player--p2 { border-right: none; border-top: 4px solid var(--p2-color); padding: 0.5rem; }
+  .match-prep__buttons {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+/* ========================================
+   COMIC PRINT SYSTEM — showpiece motion
+   All loops are transform/opacity only (GPU-composited, no layout,
+   no repaint-per-frame), and every one is disabled under
+   prefers-reduced-motion.
+   ======================================== */
+
+@keyframes barIn {
+  from { opacity: 0; transform: translateX(34px); }
+  to   { opacity: 1; transform: translateX(var(--bar-x, 0px)); }
+}
+@keyframes caretNudge {
+  from { transform: translateX(0); }
+  to   { transform: translateX(4px); }
+}
+@keyframes halftonePan {
+  from { transform: translateX(-8px); }
+  to   { transform: translateX(8px); }
+}
+@keyframes ribbonDrift {
+  from { transform: translateX(-8px); }
+  to   { transform: translateX(10px); }
+}
+@keyframes deckPulse {
+  from { opacity: 1; }
+  to   { opacity: 0.5; }
+}
+/* Rotated LOCKED stamp slams down onto plates/cards */
+@keyframes stampIn {
+  from { opacity: 0; transform: translateY(-50%) rotate(-7deg) scale(1.7); }
+  to   { opacity: 1; transform: translateY(-50%) rotate(-7deg) scale(1); }
+}
+@keyframes stampInCard {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-9deg) scale(1.7); }
+  to   { opacity: 1; transform: translate(-50%, -50%) rotate(-9deg) scale(1); }
+}
+/* Panel art crossfade: pose B holds ~9s, dips out, pose A shows */
+@keyframes artSwap {
+  0%, 40%  { opacity: 0; }
+  47%, 92% { opacity: 1; }
+  100%     { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby__panel-art--b,
+  .lobby__panel-dots,
+  .lobby__ribbon,
+  .lobby__menu-item,
+  .lobby__menu-item--selected .lobby__menu-item-caret,
+  .lobby__deck-center,
+  .cs__bg-dots,
+  .ss__bg-dots,
+  .ss__card,
+  .cs__plate-stamp,
+  .cs__card-stamp,
+  .ss__card--selected .ss__card-caret {
+    animation: none !important;
+  }
+}
+
+/* Phones: the poster reflows to a vertical scroll — headline static and
+   centered (paper copy only), print bars full-width, art panel off. */
+@media (max-width: 768px) {
+  .lobby {
+    --title-size: clamp(2.7rem, 14.5vw, 4.6rem);
+    --deck-h: 58px;
+    justify-content: flex-start;
+    padding-bottom: var(--deck-h);
+  }
+  .lobby__panel,
+  .lobby__ribbon,
+  .lobby__reg,
+  .lobby__headline--panel { display: none; }
+  .lobby__masthead { position: static; order: 0; margin: 18px 16px 0; }
+  .lobby__masthead-right { display: none; }
+  /* title becomes a pass-through so kicker/headline/mission can interleave */
+  .lobby__title {
+    display: contents;
+  }
+  .lobby__kicker { order: 1; margin: 3.5vh 6vw 0; text-align: center; }
+  .lobby__headline-slot { display: none; }
+  .lobby__mission { order: 3; justify-content: center; margin: 1.4rem 6vw 0; }
+  .lobby__headline {
+    position: static;
+    order: 2;
+    clip-path: none;
+    padding: 0;
+    margin: 1.2rem auto 0;
+    text-align: center;
+  }
+  .lobby__headline--paper { color: var(--royal); }
+  .lobby__menu {
+    position: static;
+    order: 4;
+    transform: none;
+    width: min(430px, 92vw);
+    margin: 3.5vh auto 2vh;
+  }
+  /* hairline definition now that bars sit on paper instead of the panel */
+  .lobby__menu-item::before {
+    box-shadow: inset 0 0 0 2px rgba(16, 22, 64, 0.18);
+  }
+  .lobby__menu-item-caret { left: 2px; }
+  .lobby__brand {
+    position: static;
+    order: 5;
+    margin: 1vh auto 4vh;
+    justify-content: center;
+  }
+  .lobby__deck { padding: 0 14px; }
+  .lobby__deck-side--right { display: none; }
+}
+
+/* ========================================
+   BOOT STATS HUD (real-phone verification)
+   Enabled via ?bootstats=1 (persisted until ?bootstats=0). Top-left pill
+   with the engine-pipeline total; tap expands the phase table + COPY.
+   Verification tooling only — never rendered for normal players.
+   ======================================== */
+.bootstats {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  z-index: 60;
+}
+.bootstats__pill {
+  appearance: none;
+  border: 2px solid var(--black);
+  background: var(--white);
+  color: var(--black);
+  font-family: var(--font-poster);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  padding: 5px 11px 3px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+}
+.bootstats__panel {
+  margin-top: 6px;
+  background: var(--white);
+  border: 2px solid var(--black);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.65);
+  padding: 8px 10px;
+  width: max-content;
+  max-width: min(78vw, 300px);
+}
+.bootstats__rows {
+  margin: 0;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--black);
+  white-space: pre;
+}
+.bootstats__btnrow {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.bootstats__btn {
+  appearance: none;
+  border: 2px solid var(--black);
+  background: var(--cyan);
+  color: var(--white);
+  font-family: var(--font-poster);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 4px 10px 2px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+}
+.bootstats__btn--x {
+  background: var(--white);
+  color: var(--red);
+  padding-inline: 7px;
+}
+/* Same notch offset treatment as the touch exit button */
+@supports (padding: env(safe-area-inset-top)) {
+  .bootstats {
+    top: calc(12px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+  }
+}
+
+/* ========================================
+   FIGHT PERF HUD (F-053 lag report tool)
+   Enabled via ?fps=1 (persisted until ?fps=0). Top-RIGHT, docked BELOW the
+   touch exit ✕ (which owns 12px/12px on touch). Live 5s-FPS pill,
+   color-coded; tap expands the session panel + COPY for chat reports.
+   Diagnostic tooling only — never rendered for normal players.
+   ======================================== */
+.fpsstats {
+  position: fixed;
+  top: calc(60px + env(safe-area-inset-top, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  z-index: 60;
+  text-align: right;
+}
+.fpsstats__pill {
+  appearance: none;
+  border: 2px solid var(--black);
+  font-family: var(--font-poster);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  padding: 5px 11px 3px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  color: var(--white);
+}
+.fpsstats__pill--good { background: #1a7f37; }
+.fpsstats__pill--mid  { background: #9a6700; }
+.fpsstats__pill--bad  { background: var(--crimson, #c1162f); }
+.fpsstats__panel {
+  margin-top: 6px;
+  background: var(--white);
+  border: 2px solid var(--black);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.65);
+  padding: 8px 10px;
+  width: max-content;
+  max-width: min(78vw, 300px);
+  text-align: left;
+}
+.fpsstats__rows {
+  margin: 0;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--black);
+  white-space: pre;
+}
+.fpsstats__btnrow {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.fpsstats__btn {
+  appearance: none;
+  border: 2px solid var(--black);
+  background: var(--cyan);
+  color: var(--white);
+  font-family: var(--font-poster);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 4px 10px 2px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+}
+.fpsstats__btn:disabled { opacity: 0.5; cursor: default; }
+.fpsstats__btn--x {
+  background: var(--white);
+  color: var(--red);
+  padding-inline: 7px;
+}
+
+/* ========================================
+   COMIC PRINT SYSTEM v2 — full-page motion
+   Brings the Rocket-Squadron-Rive feel to every chrome screen:
+   staggered press-roller entrances, ambient print-shop loops
+   (wedge sway, registration-mark blink, portrait float) and
+   press/hover micro-interactions on cards, chips and buttons.
+   Rules carried over from v1: transform/opacity ONLY (GPU-composited,
+   no layout, no repaint-per-frame), everything disabled under
+   prefers-reduced-motion, zero per-frame JS.
+   ======================================== */
+
+/* -- Keyframes --------------------------------------------------------- */
+
+/* press roller: a sheet rises off the press and settles */
+@keyframes pressIn {
+  from { opacity: 0; transform: translateY(22px) rotate(0.5deg) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+/* comic panel dealt onto the table */
+@keyframes pressInCard {
+  from { opacity: 0; transform: translateY(16px) rotate(-0.9deg) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+/* chip / badge pop with overshoot */
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.6); }
+  70%  { opacity: 1; transform: scale(1.07); }
+  100% { opacity: 1; transform: scale(1); }
+}
+/* VS fighters slide in from their corners */
+@keyframes flyInLeft {
+  from { opacity: 0; transform: translateX(-64px) rotate(-1.2deg); }
+  to   { opacity: 1; transform: translateX(0) rotate(0deg); }
+}
+@keyframes flyInRight {
+  from { opacity: 0; transform: translateX(64px) rotate(1.2deg); }
+  to   { opacity: 1; transform: translateX(0) rotate(0deg); }
+}
+/* VS badge slams down between the two panels */
+@keyframes vsSlam {
+  0%   { opacity: 0; transform: rotate(-14deg) scale(2.6); }
+  55%  { opacity: 1; transform: rotate(-6deg) scale(0.94); }
+  75%  { transform: rotate(-6deg) scale(1.05); }
+  100% { opacity: 1; transform: rotate(-6deg) scale(1); }
+}
+/* crisp 1-frame print misregistration jitter (steps = comic, not wobble) */
+@keyframes titleJitter {
+  0%, 92%, 100% { transform: translate(0, 0); }
+  93%           { transform: translate(-1.5px, 1px); }
+  95%           { transform: translate(1.5px, -1px); }
+  97%           { transform: translate(-1px, -1px); }
+}
+/* registration marks test their alignment, now and then */
+@keyframes regMarkBlink {
+  0%, 86%, 100% { opacity: 1; transform: translate(0, 0); }
+  88%           { opacity: 0.25; transform: translate(1px, -1px); }
+  91%           { opacity: 1; transform: translate(-1px, 1px); }
+  94%           { opacity: 0.4; transform: translate(0, 0); }
+}
+/* print-shop wedges sway behind the paper */
+@keyframes wedgeDriftL {
+  from { transform: skewX(-14deg) translateX(-10px); }
+  to   { transform: skewX(-16.5deg) translateX(12px); }
+}
+@keyframes wedgeDriftR {
+  from { transform: skewX(-14deg) translateX(10px); }
+  to   { transform: skewX(-11.5deg) translateX(-12px); }
+}
+/* portraits / preview art breathe */
+@keyframes floatY {
+  from { transform: translateY(-3px); }
+  to   { transform: translateY(3px); }
+}
+/* button hover: one ink-bar shine sweeps across */
+@keyframes shineSweep {
+  from { transform: translateX(-130%) skewX(-18deg); }
+  to   { transform: translateX(230%) skewX(-18deg); }
+}
+/* about-page ribbon stripes crawl (one pattern period = seamless loop) */
+@keyframes stripeTicker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-68px); }
+}
+
+/* -- Shared micro-interactions ------------------------------------------
+   Cards press INTO the paper (offset shadow shrinks), buttons too.
+   Hover lifts are gated behind (hover: hover) so touch taps don't
+   leave sticky lifts; :active press feedback stays universal (F-049). */
+
+@media (hover: hover) {
+  .ms__card:not(.ms__card--active):hover,
+  .gs__grid:not(.gs__grid--spectate) .gs__card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .ss__chip:hover { transform: translate(-1px, -1px); }
+}
+.ms__card:not(.ms__card--active):active,
+.gs__grid:not(.gs__grid--spectate) .gs__card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.ss__card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.ss__chip:active { transform: translate(1px, 1px); }
+
+/* FIGHT / CONTINUE button: ink shine sweeps across on hover */
+.cs__btn-fight {
+  position: relative;
+  overflow: hidden;
+}
+.cs__btn-fight::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: translateX(-130%) skewX(-18deg);
+}
+@media (hover: hover) {
+  .cs__btn-fight:hover:not(:disabled)::after {
+    animation: shineSweep 0.7s ease-out;
+  }
+}
+.cs__btn-back:active,
+.cs__btn-fight:active:not(:disabled) {
+  transform: translate(1px, 1px);
+}
+
+/* -- MODE SELECT (/mode-select) ----------------------------------------- */
+
+.ms__title,
+.gs__title {
+  animation: pressIn 0.45s var(--ease-press) backwards;
+}
+.ms__title-main,
+.gs__title-main {
+  animation: titleJitter 7s steps(1, end) 1.2s infinite;
+}
+.ms__grid .ms__card,
+.gs__grid .gs__card {
+  animation: pressInCard 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.12) backwards;
+}
+/* deal the cards like comic panels — stagger capped, late cards arrive together */
+.ms__grid .ms__card:nth-child(1) { animation-delay: 0.08s; }
+.ms__grid .ms__card:nth-child(2) { animation-delay: 0.14s; }
+.ms__grid .ms__card:nth-child(3) { animation-delay: 0.2s; }
+.ms__grid .ms__card:nth-child(4) { animation-delay: 0.26s; }
+.ms__grid .ms__card:nth-child(5) { animation-delay: 0.32s; }
+.ms__grid .ms__card:nth-child(6) { animation-delay: 0.38s; }
+.ms__grid .ms__card:nth-child(7) { animation-delay: 0.44s; }
+.ms__grid .ms__card:nth-child(n + 8) { animation-delay: 0.5s; }
+.gs__grid .gs__card:nth-child(1) { animation-delay: 0.1s; }
+.gs__grid .gs__card:nth-child(2) { animation-delay: 0.18s; }
+.gs__grid .gs__card:nth-child(3) { animation-delay: 0.26s; }
+.gs__grid .gs__card:nth-child(4) { animation-delay: 0.34s; }
+.gs__grid .gs__card:nth-child(n + 5) { animation-delay: 0.42s; }
+.ms__difficulty .cs__diff-btn {
+  animation: popIn 0.3s var(--ease-pop) backwards;
+}
+.ms__difficulty .cs__diff-btn:nth-child(2) { animation-delay: 0.5s; }
+.ms__difficulty .cs__diff-btn:nth-child(3) { animation-delay: 0.57s; }
+.ms__difficulty .cs__diff-btn:nth-child(4) { animation-delay: 0.64s; }
+.ms__footer .cs__btn-back,
+.gs__footer .cs__btn-back {
+  animation: pressIn 0.4s var(--ease-press) 0.55s backwards;
+}
+.ms__footer .cs__btn-fight,
+.gs__footer .cs__btn-fight {
+  animation: pressIn 0.4s var(--ease-press) 0.63s backwards;
+}
+
+/* -- STAGE SELECT -------------------------------------------------------- */
+
+.ss__title {
+  animation: pressIn 0.45s var(--ease-press) backwards;
+}
+.ss__title-main {
+  animation: titleJitter 7s steps(1, end) 1.2s infinite;
+}
+.ss__preview {
+  animation: pressIn 0.45s var(--ease-press) 0.15s backwards;
+}
+.ss__preview-img {
+  animation: floatY 5s ease-in-out infinite alternate;
+}
+.ss__chips .ss__chip {
+  animation: popIn 0.28s var(--ease-pop) backwards;
+}
+.ss__chips .ss__chip:nth-child(1) { animation-delay: 0.4s; }
+.ss__chips .ss__chip:nth-child(2) { animation-delay: 0.47s; }
+.ss__chips .ss__chip:nth-child(3) { animation-delay: 0.54s; }
+.ss__chips .ss__chip:nth-child(n + 4) { animation-delay: 0.6s; }
+
+/* -- ROSTER (additions; cards already enter via csCardEnter) ------------- */
+
+.cs__search {
+  animation: pressIn 0.4s var(--ease-press) 0.2s backwards;
+}
+.cs__plate--p1 {
+  animation: flyInLeft 0.5s var(--ease-press) backwards;
+}
+.cs__plate--p2 {
+  animation: flyInRight 0.5s var(--ease-press) 0.1s backwards;
+}
+
+/* -- MATCH PREP (the VS splash — showpiece screen) ----------------------- */
+
+.match-prep__mode {
+  animation: pressIn 0.4s var(--ease-press) backwards;
+}
+.match-prep__player--p1 {
+  animation: flyInLeft 0.55s var(--ease-press) 0.1s backwards;
+}
+.match-prep__player--p2 {
+  animation: flyInRight 0.55s var(--ease-press) 0.18s backwards;
+}
+.match-prep__vs-text {
+  animation: vsSlam 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) 0.35s backwards;
+}
+.match-prep__portrait {
+  animation: floatY 4.5s ease-in-out 1.2s infinite alternate;
+}
+.match-prep__stage {
+  animation: pressIn 0.45s var(--ease-press) 0.45s backwards;
+}
+.match-prep__rules {
+  animation: pressIn 0.4s var(--ease-press) 0.55s backwards;
+}
+.match-prep__buttons .cs__btn-fight {
+  animation: popIn 0.32s var(--ease-pop) 0.65s backwards;
+}
+
+/* -- RESULTS -------------------------------------------------------------- */
+
+.results__content {
+  animation: pressIn 0.5s var(--ease-press) backwards;
+}
+.results__mode {
+  animation: barIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+/* .results__title keeps its own resultsTitleIn entrance — no jitter here:
+   two transform animations on one element don't compose */
+.results__stat {
+  animation: pressIn 0.4s var(--ease-press) backwards;
+}
+.results__stat:nth-of-type(1) { animation-delay: 0.35s; }
+.results__stat:nth-of-type(2) { animation-delay: 0.45s; }
+.results__stat:nth-of-type(3) { animation-delay: 0.55s; }
+.results__buttons .cs__btn-back,
+.results__buttons .cs__btn-fight {
+  animation: popIn 0.3s var(--ease-pop) 0.7s backwards;
+}
+
+/* -- ABOUT ---------------------------------------------------------------- */
+
+.about__masthead {
+  animation: pressIn 0.45s var(--ease-press) backwards;
+}
+.about__title {
+  animation: pressInCard 0.5s var(--ease-press) 0.1s backwards;
+}
+.about__subtitle {
+  animation: popIn 0.35s var(--ease-pop) 0.35s backwards;
+}
+.about__section {
+  animation: pressIn 0.45s var(--ease-press) 0.3s backwards;
+}
+/* sibling-chain stagger — robust to non-section siblings (ribbon, subtitle) */
+.about__section ~ .about__section { animation-delay: 0.42s; }
+.about__section ~ .about__section ~ .about__section { animation-delay: 0.54s; }
+.about__section ~ .about__section ~ .about__section ~ .about__section { animation-delay: 0.66s; }
+.about__section ~ .about__section ~ .about__section ~ .about__section ~ .about__section { animation-delay: 0.78s; }
+.about__ribbon-stripe {
+  /* oversized so the 68px-period pattern can crawl without exposing gaps */
+  left: -68px;
+  right: -68px;
+  animation: stripeTicker 3.2s linear infinite;
+}
+.about__reg {
+  animation: regMarkBlink 9s steps(1, end) infinite;
+}
+
+/* -- Ambient loops (all screens) ------------------------------------------ */
+
+.ms__bg-wedges::before,
+.gs__bg-wedges::before {
+  animation: wedgeDriftL 11s ease-in-out infinite alternate;
+}
+.ms__bg-wedges::after,
+.gs__bg-wedges::after {
+  animation: wedgeDriftR 11s ease-in-out infinite alternate;
+}
+.ms .cs__reg,
+.gs .cs__reg,
+.ss .cs__reg {
+  animation: regMarkBlink 9s steps(1, end) infinite;
+}
+.ms .cs__reg--tr,
+.gs .cs__reg--tr,
+.ss .cs__reg--tr {
+  animation-delay: -4.5s; /* desync the pair so they don't blink in unison */
+}
+
+/* -- SETTINGS (entrance — the one chrome screen v2 missed) ----------------
+   Same press-roller grammar as every other screen; body and footer
+   arrive after the masthead. Rows are NOT staggered (dynamic per-tab
+   content, hundreds of nodes — v2 rule: no per-row choreography). */
+
+.settings__title  { animation: pressIn 0.45s var(--ease-press) backwards; }
+.settings__tabs   { animation: pressIn 0.4s  var(--ease-press) 0.12s backwards; }
+.settings__body   { animation: pressInCard 0.42s var(--ease-press) 0.22s backwards; }
+.settings__footer { animation: pressIn 0.4s var(--ease-press) 0.32s backwards; }
+
+/* -- Reduced motion: v2 additions only (v1 has its own block) ------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ms__title, .gs__title, .ms__title-main, .gs__title-main,
+  .ms__grid .ms__card, .gs__grid .gs__card,
+  .ms__difficulty .cs__diff-btn,
+  .ms__footer .cs__btn-back, .ms__footer .cs__btn-fight,
+  .gs__footer .cs__btn-back, .gs__footer .cs__btn-fight,
+  .ss__title, .ss__title-main, .ss__preview, .ss__preview-img,
+  .ss__chips .ss__chip,
+  .cs__search, .cs__plate--p1, .cs__plate--p2,
+  .match-prep__mode, .match-prep__player--p1, .match-prep__player--p2,
+  .match-prep__vs-text, .match-prep__portrait, .match-prep__stage,
+  .match-prep__rules, .match-prep__buttons .cs__btn-fight,
+  .results__content, .results__mode, .results__stat,
+  .results__buttons .cs__btn-back, .results__buttons .cs__btn-fight,
+  .about__masthead, .about__title, .about__subtitle, .about__section,
+  .about__ribbon-stripe, .about__reg,
+  .ms__bg-wedges::before, .ms__bg-wedges::after,
+  .gs__bg-wedges::before, .gs__bg-wedges::after,
+  .ms .cs__reg, .gs .cs__reg, .ss .cs__reg {
+    animation: none !important;
+  }
+  .cs__btn-fight::after { display: none; }
+}
+
+/* -- Reduced motion: completion pass (F-049 scripted audit) ----------------
+   Closes every gap the audit (scripts/audit-motion.mjs) found:
+   - the full-screen wipe sweep + flash (navigation still covers
+     instantly via the static .covered rule — a state cut, not motion —
+     and reveals instantly instead of sweeping away)
+   - boot spinner keeps a non-rotating waitPulse so loading still reads
+     as active work (spec §34); loading buttons stop pulsing (cursor
+     wait + dimming already communicate the state)
+   - entrances/pulses the v1 and v2 blocks predate: roster card enter,
+     progress/results titles, current-progress dot, keybind capture
+     pulse, ms/gs ambient halftone dots, error card, settings entrances */
+
+@media (prefers-reduced-motion: reduce) {
+  #wipe.active, #wipe.exiting, #wipe.active .flash { animation: none !important; }
+  #wipe .stamp { transition: none; }
+  .game-btn--loading { animation: none; }
+  .loading-state__spinner {
+    --pulse-hi: 1;
+    --pulse-lo: 0.45;
+    animation: waitPulse 1.2s ease-in-out infinite alternate;
+  }
+  .cs__card--enter,
+  .ms__bg-dots, .gs__bg-dots,
+  .settings__keybind-btn--capturing,
+  .progress__title, .progress__dot--current,
+  .results__title,
+  .error-state,
+  .settings__title, .settings__tabs, .settings__body, .settings__footer {
+    animation: none !important;
+  }
+}

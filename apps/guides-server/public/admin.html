@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex,nofollow"><title>站点管理 · 魔道轩小屋</title><link rel="stylesheet" href="/guides/vendor/quill.core.css"><link rel="stylesheet" href="/guides/style.css"><link rel="stylesheet" href="/guides/admin.css"><script src="/guides/vendor/quill.js" defer></script><script src="/guides/common.js" defer></script><script src="/guides/farm-timing.js" defer></script><script src="/guides/admin.js" defer></script><script defer src="/guides/admin/lottery.js"></script></head>
+<body class="admin-page"><header class="topbar"><a class="brand" href="/guides/admin/">魔道轩小屋<span>站点管理</span></a><nav><a href="/guides/">查看前台</a><button id="change-password" hidden>修改密码</button><button id="logout" hidden>退出登录</button></nav></header>
+<main class="admin"><p id="message" class="message" role="status" aria-live="polite"></p><form id="login" class="login panel" hidden><p class="eyebrow">内容工作台</p><h1>欢迎回来</h1><p class="muted">登录后管理攻略和图库。</p><label>账号<input id="username" name="username" autocomplete="username" required maxlength="40"></label><label>管理密码<input id="password" type="password" autocomplete="current-password" required maxlength="200"></label><button class="primary">登录</button></form>
+<section id="workspace" class="admin-shell" hidden>
+  <nav class="admin-nav" aria-label="后台导航">
+    <span class="nav-group-label" data-group="articles gallery resources sections">内容管理</span>
+    <button type="button" id="nav-articles" hidden aria-current="page">文章管理</button>
+    <button type="button" id="nav-gallery" hidden>图片管理</button>
+    <button type="button" id="nav-resources" hidden>脚本资源</button>
+    <button type="button" id="nav-sections" hidden>栏目管理</button>
+    <span class="nav-group-label" data-group="farm lottery">运营管理</span>
+    <button type="button" id="nav-lottery" hidden>随机抽奖</button>
+    <button type="button" id="nav-farm" hidden>农场托管</button>
+    <span class="nav-group-label" data-group="users roles">系统管理</span>
+    <button type="button" id="nav-users" hidden>用户管理</button>
+    <button type="button" id="nav-roles" hidden>角色管理</button>
+  </nav>
+  <div class="admin-content">
+    <section id="lottery-management" hidden>
+      <div class="section-head admin-heading"><h1 tabindex="-1" id="lottery-heading">随机抽奖</h1><button id="lottery-export">导出全部记录 Excel</button></div>
+      <div id="lottery-body"></div>
+    </section>
+    <section id="farm-management" aria-labelledby="farm-heading" hidden>
+      <div class="section-head admin-heading"><div><p class="admin-eyebrow">运营管理 / 农场托管</p><h1 id="farm-heading" tabindex="-1">农场托管</h1><p class="admin-intro">管理账号、查看每日收益和运行状态。</p></div><button id="new-farm" class="primary" type="button">新增农场账号</button></div>
+      <div id="farm-summary" class="farm-summary" aria-label="农场概览"></div>
+      <div class="panel management-panel">
+        <div class="panel-title"><div><h2>农场账号</h2><p class="muted">每日统计按北京时间记录服务器托管操作，从上线后累计。</p></div></div>
+        <div class="two"><label>搜索账号或备注<input id="farm-filter" type="search"></label>
+        <label>启用状态<select id="farm-status-filter"><option value="">全部</option><option value="enabled">已启用</option><option value="disabled">已暂停</option></select></label></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="农场账号列表">
+          <table class="management-table farm-table">
+            <caption class="sr-only">农场账号列表</caption>
+            <thead><tr><th scope="col">备注</th><th scope="col">农场账号</th><th scope="col">所属用户</th><th scope="col">状态</th><th scope="col">今日收获</th><th scope="col">今日净利润</th><th scope="col">操作</th></tr></thead>
+            <tbody id="farm-list"></tbody>
+          </table>
+        </div>
+      </div>
+      <details class="panel management-panel proxy-management" id="proxy-panel">
+        <summary><span><strong id="proxy-heading">代理节点</strong><small id="proxy-summary" class="muted">展开查看节点状态</small></span><span class="summary-chevron" aria-hidden="true"></span></summary>
+        <div class="section-head"><p class="muted">检测节点到农场接口的连接情况。</p><button id="refresh-proxies" type="button" hidden>刷新节点状态</button></div>
+        <p id="proxy-refresh-note" class="muted" role="status"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="代理节点列表">
+          <table class="management-table proxy-table">
+            <thead><tr><th scope="col">节点</th><th scope="col">连接地址</th><th scope="col">已分配账号</th><th scope="col">状态</th><th scope="col">最近检测</th></tr></thead>
+            <tbody id="proxy-list"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section id="user-management" aria-labelledby="users-heading" hidden>
+      <div class="section-head admin-heading"><h1 id="users-heading" tabindex="-1">用户管理</h1><button id="new-user" class="primary" type="button" hidden>新增用户</button></div>
+      <div id="user-list" class="panel management-panel"></div>
+      <section id="user-detail" class="panel account-detail" aria-label="用户详情" hidden></section>
+    </section>
+    <section id="role-management" aria-labelledby="roles-heading" hidden>
+      <div class="section-head admin-heading"><h1 id="roles-heading" tabindex="-1">角色管理</h1><button id="new-role" class="primary" type="button" hidden>新增角色</button></div>
+      <div id="role-list" class="panel management-panel"></div>
+      <section id="role-detail" class="panel account-detail" aria-label="角色权限" hidden></section>
+    </section>
+    <section id="section-management" aria-labelledby="sections-heading" hidden>
+      <div class="section-head admin-heading"><h1 id="sections-heading" tabindex="-1">栏目管理</h1></div>
+      <form id="section-settings" class="panel">
+        <p class="muted">勾选要在首页展示的栏目。保存后，访客刷新首页即可看到变化。</p>
+        <div id="section-options"></div>
+        <div class="actions"><button id="save-sections" class="primary" disabled>保存展示设置</button></div>
+      </form>
+    </section>
+    <section id="resource-management" aria-labelledby="resources-heading" hidden>
+      <div class="section-head admin-heading">
+        <h1 id="resources-heading" tabindex="-1">脚本资源</h1>
+        <div class="actions"><a href="/resources/">查看资源区</a><button type="button" id="open-resource-upload" class="primary">上传脚本</button></div>
+      </div>
+      <div id="resource-items" class="panel"></div>
+    </section>
+    <section id="gallery-management" aria-labelledby="gallery-heading" hidden>
+      <div class="section-head admin-heading">
+        <h1 id="gallery-heading" tabindex="-1">图片管理</h1>
+        <div class="actions"><a href="/gallery/">查看图库</a><button type="button" id="open-gallery-upload" class="primary">上传图片</button></div>
+      </div>
+      <section class="panel gallery-management" aria-label="图片列表">
+        <div class="gallery-table-heading" aria-hidden="true"><span>预览</span><span>图片标题</span><span>排序</span><span>展示状态</span><span>操作</span></div>
+        <div id="gallery-items"></div>
+      </section>
+    </section>
+    <section id="article-management" aria-labelledby="articles-heading">
+      <div class="section-head admin-heading"><h1 id="articles-heading" tabindex="-1">文章管理</h1><button id="new" class="primary">新建攻略</button></div><div id="stats" class="stats"></div>
+<div class="management-content"><section id="list-view" class="panel management-panel" aria-label="文章管理列表">
+<form id="list-filters" class="list-filters"><label>搜索文章<input id="filter" type="search" placeholder="标题、标签或文章编号"></label><label>文章分类<select id="filter-category"><option value="">全部分类</option></select></label><label>发布状态<select id="status"><option value="">全部状态</option><option value="published">已发布</option><option value="draft">未发布 / 已下架</option><option value="changed">有未发布修改</option></select></label><label>排序方式<select id="sort"><option value="updated">最近更新</option><option value="created">最近创建</option><option value="title">标题排序</option></select></label><div class="filter-actions"><button class="primary" type="submit">查询</button><button id="reset-filters" type="button">重置</button><button id="refresh" type="button">刷新</button></div></form>
+<p id="list-count" class="muted" role="status"></p><p class="mobile-hint muted">左右滑动表格，查看完整信息和操作</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="文章表格，可左右滑动"><table class="management-table"><caption class="sr-only">攻略文章列表</caption><thead><tr><th scope="col">序号</th><th scope="col">文章标题</th><th scope="col">分类</th><th scope="col">发布状态</th><th scope="col">更新时间</th><th scope="col">操作</th></tr></thead><tbody id="articles"></tbody></table></div>
+<div class="list-pagination"><label>每页<select id="page-size" aria-label="每页条数"><option value="10">10 条</option><option value="20">20 条</option><option value="50">50 条</option></select></label><span id="list-page" class="muted"></span><div><button id="list-prev" type="button">上一页</button><button id="list-next" type="button">下一页</button></div></div></section>
+<section id="editor-view" class="panel editor" hidden><button id="back-to-list" class="back-to-list" type="button">返回文章列表</button><form id="editor" hidden><div class="section-head"><h2 id="editor-heading">新建攻略</h2><span id="state" class="pill"></span></div><p id="publication-note" class="muted"></p><label>标题<input id="title" maxlength="100" required placeholder="给攻略起一个清晰的标题"></label><div class="two"><label>分类<select id="category"></select></label><label>标签（逗号分隔，最多 8 个）<input id="tags" maxlength="167" placeholder="新手, 联机, 技巧"></label></div><label>摘要<textarea id="summary" maxlength="300" rows="3" placeholder="用几句话说明读者能学到什么"></textarea></label><label>封面图片地址<input id="cover" type="text" inputmode="url" placeholder="https://… 或通过下方上传"></label><label class="upload">上传封面<input id="cover-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+<div class="section-head"><h2 id="body-label">正文</h2><span class="muted">直接编辑，所见即所得</span></div>
+<p class="mobile-hint muted">左右滑动工具栏，查看更多排版与插入功能</p><div id="rich-toolbar" class="rich-toolbar" role="toolbar" aria-label="正文格式">
+<select id="heading" aria-label="段落样式"><option value="0">正文</option><option value="1">大标题</option><option value="2">小标题</option><option value="3">次级标题</option></select>
+<button type="button" data-format="bold" aria-label="粗体">粗体</button><button type="button" data-format="italic" aria-label="斜体">斜体</button><button type="button" data-format="underline" aria-label="下划线">下划线</button><button type="button" data-format="strike" aria-label="删除线">删除线</button><button type="button" data-format="blockquote" aria-label="引用">引用</button>
+<button type="button" id="bullet">无序列表</button><button type="button" id="ordered">有序列表</button><button type="button" id="insert-link">链接</button><button type="button" id="insert-image">图片</button><button type="button" id="insert-video">视频</button><button type="button" id="clean">清除格式</button><button type="button" id="undo">撤销</button><button type="button" id="redo">重做</button>
+</div><div id="rich-editor" aria-labelledby="body-label"></div>
+<p class="muted">可直接粘贴文字与格式。图片上限 10 MB，视频上限 50 MB；支持本地上传或直链。视频网站地址请作为文字链接插入。</p>
+<p id="save-state" class="muted" role="status" aria-live="polite"></p><div class="actions"><button id="save" class="primary" type="submit">保存草稿</button><button id="preview" type="button">预览</button><button id="publish" class="primary" type="button">发布攻略</button><button id="unpublish" type="button">下架</button><button id="delete" class="danger" type="button">删除文章</button></div><details><summary>操作记录</summary><ol id="history"></ol></details></form></section></div></section>
+  </div>
+</section></main>
+<dialog id="farm-detail" aria-labelledby="farm-detail-heading"></dialog>
+<dialog id="farm-password-dialog" aria-labelledby="farm-password-heading">
+  <h2 id="farm-password-heading">已保存的农场密码</h2>
+  <p class="muted">仅当前超级管理员会话可查看。请先验证后台密码，关闭窗口后不会保留内容。</p>
+  <label id="farm-password-confirm-label">后台密码<input id="farm-password-confirm" type="password" autocomplete="current-password"></label>
+  <label id="farm-password-value-label" hidden>农场密码<input id="farm-password-value" type="text" readonly autocomplete="off" spellcheck="false"></label>
+  <p id="farm-password-feedback" class="message" role="status" aria-live="polite"></p>
+  <div class="actions"><button id="reveal-farm-password" type="button" class="primary">验证并查看</button><button id="copy-farm-password" type="button" class="primary" hidden>复制密码</button><button id="close-farm-password" type="button">关闭</button></div>
+</dialog>
+<dialog id="farm-logs" aria-labelledby="farm-logs-heading">
+  <div class="section-head">
+    <h2 id="farm-logs-heading">账号日志</h2>
+    <form method="dialog"><button type="submit">关闭</button></form>
+  </div>
+  <p id="farm-log-status" class="muted"></p>
+  <h3>每日收获与净利润</h3>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="每日农场统计">
+    <table class="management-table"><thead><tr><th scope="col">日期</th><th scope="col">收获</th><th scope="col">收获经验</th><th scope="col">种子消耗</th><th scope="col">双倍消耗</th><th scope="col">净利润</th></tr></thead><tbody id="farm-daily-entries"></tbody></table>
+  </div>
+  <h3>运行日志</h3>
+  <ol id="farm-log-entries" class="farm-log-list"></ol>
+</dialog>
+<dialog id="gallery-upload-dialog" aria-labelledby="gallery-upload-heading">
+  <form id="gallery-upload">
+    <h2 id="gallery-upload-heading">上传图片</h2>
+    <label>图片标题<input id="gallery-title" required maxlength="100"></label>
+    <label>图片文件（最大 10 MB）<input id="gallery-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required></label>
+    <p id="gallery-upload-feedback" class="message" role="status"></p>
+    <div class="actions"><button type="submit" class="primary">上传并展示</button><button type="button" id="cancel-gallery-upload">取消</button></div>
+  </form>
+</dialog>
+<dialog id="resource-upload-dialog" aria-labelledby="resource-upload-heading">
+  <form id="resource-upload">
+    <h2 id="resource-upload-heading">上传脚本版本</h2>
+    <label>资源标识<input id="resource-slug" required maxlength="63" pattern="[a-z0-9][a-z0-9\-]{0,62}" placeholder="例如 friend-fight"></label>
+    <label>标题<input id="resource-title" required maxlength="100"></label>
+    <label>介绍<textarea id="resource-description" required maxlength="500" rows="2"></textarea></label>
+    <label>更新说明<textarea id="resource-note" required maxlength="1000" rows="3"></textarea></label>
+    <label>脚本文件（.user.js，最大 10 MB）<input id="resource-file" type="file" accept=".user.js" required></label>
+    <p class="muted">版本号读取脚本的 @version。新资源上传后为下架状态。已上架资源上传新版本后会立即更新下载入口。</p>
+    <p id="resource-upload-feedback" class="message" role="status"></p>
+    <div class="actions"><button type="submit" class="primary">上传版本</button><button type="button" id="cancel-resource-upload">取消</button></div>
+  </form>
+</dialog>
+<dialog id="preview-dialog"><button id="close-preview" class="dialog-close">关闭预览</button><p class="muted">文章预览 · 发布前请确认排版和内容</p><article id="preview-article" class="article"></article></dialog><dialog id="media-dialog"><form id="media-form"><h2 id="media-title">插入图片</h2><label>选择本地文件<input id="media-file" type="file"></label><p class="muted">也可以填写在线资源直链：</p><label>资源地址<input id="media-url" type="url" placeholder="https://…"></label><p id="media-feedback" class="message" role="status" aria-live="polite"></p><div class="actions"><button type="submit" class="primary">插入正文</button><button type="button" id="cancel-media">取消</button></div></form></dialog><dialog id="password-dialog" aria-labelledby="password-heading"><form id="password-form"><h2 id="password-heading">修改管理密码</h2><p class="muted">修改成功后，所有设备都需要重新登录。</p><label>当前密码<input id="current-password" type="password" autocomplete="current-password" maxlength="200" required></label><label>新密码<input id="new-password" type="password" autocomplete="new-password" maxlength="200" required></label><label>再次输入新密码<input id="confirm-password" type="password" autocomplete="new-password" maxlength="200" required></label><p id="password-feedback" class="message" role="status" aria-live="polite"></p><div class="actions"><button class="primary" type="submit">保存新密码</button><button id="cancel-password" type="button">取消</button></div></form></dialog></body></html>

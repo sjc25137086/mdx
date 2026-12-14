@@ -1,0 +1,48 @@
+.lobby {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow-y: auto;
+  background: var(--paper, #f2ecda);
+  color: var(--ink, #101018);
+  padding: clamp(20px, 4vw, 56px);
+}
+.content { max-width: 1120px; margin: 0 auto; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.eyebrow { color: var(--crimson); font-size: 13px; font-weight: 700; letter-spacing: .15em; margin-bottom: 12px; }
+.header h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.3; margin-bottom: 12px; }
+.description { font-size: 14px; color: var(--gray-dark, #4a4a56); line-height: 1.7; }
+.mobileHint { display: none; margin-top: 8px; }
+@media (pointer: coarse) { .mobileHint { display: block; } }
+.columns { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+.panel { border: 2px solid var(--ink); background: var(--paper); padding: 24px; box-shadow: 5px 5px 0 var(--ink); min-width: 0; }
+.panel h2, .dialog h2 { font-size: 21px; margin-bottom: 8px; }
+.form { display: grid; gap: 20px; margin-top: 24px; }
+.form label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
+.form input { width: 100%; min-height: 44px; padding: 10px 12px; border: 2px solid var(--ink); background: var(--paper-dim); color: var(--ink); font: inherit; border-radius: 0; }
+.form input:focus-visible { outline: 3px solid var(--royal); outline-offset: 2px; }
+.hint { font-size: 12px; color: var(--gray-dark); line-height: 1.8; margin-top: 20px; }
+.listHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.list { display: grid; gap: 12px; }
+.room { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 2px solid var(--ink); padding: 16px; background: var(--paper-dim); }
+.roomInfo { min-width: 0; overflow-wrap: anywhere; }
+.room h3 { font-size: 17px; line-height: 1.5; margin-bottom: 6px; }
+.room p { font-size: 12px; color: var(--gray-dark); line-height: 1.8; }
+.room button, .listHeader button { flex-shrink: 0; }
+.empty { padding: 44px 12px; text-align: center; font-size: 14px; color: var(--gray-dark); line-height: 1.8; }
+.error { color: var(--crimson); font-size: 14px; line-height: 1.8; margin-bottom: 12px; }
+.dialog { position: fixed; inset: 0; margin: auto; width: min(420px, calc(100vw - 32px)); padding: 24px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.dialog::backdrop { background: rgba(16,16,24,.65); }
+.actions { display: flex; justify-content: flex-end; gap: 12px; }
+@media (max-width: 800px) {
+  .columns { grid-template-columns: 1fr; }
+  /* 手机先看到可加入的房间，再显示建房表单，避免列表被完整表单挤到首屏下面。 */
+  .columns > section:first-child { order: 2; }
+  .header { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .panel { padding: 20px; }
+}
+@media (max-width: 430px) {
+  .room { align-items: flex-start; flex-direction: column; }
+  .room button { width: 100%; }
+  .listHeader { align-items: flex-start; flex-wrap: wrap; }
+}

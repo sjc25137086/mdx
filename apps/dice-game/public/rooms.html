@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎲 掷骰子 - 房间列表</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="page-rooms">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="rooms.html">🎲 掷骰子</a>
+    </div>
+    <div class="topbar-right">
+      <span class="player-info">👤 <span id="nickname-label"></span></span>
+      <a class="btn-ghost" href="index.html?changeNickname=1">更换昵称</a>
+    </div>
+  </header>
+
+  <main class="rooms-layout">
+    <!-- 创建房间 -->
+    <section class="card create-card">
+      <h2>创建房间</h2>
+
+      <div class="form-group">
+        <label>游戏玩家</label>
+        <div class="radio-row" id="players-radios">
+          <label class="radio-option"><input type="radio" name="maxPlayers" value="2" checked /><span>2 人</span></label>
+          <label class="radio-option"><input type="radio" name="maxPlayers" value="3" /><span>3 人</span></label>
+          <label class="radio-option"><input type="radio" name="maxPlayers" value="4" /><span>4 人</span></label>
+          <label class="radio-option"><input type="radio" name="maxPlayers" value="5" /><span>5 人</span></label>
+          <label class="radio-option"><input type="radio" name="maxPlayers" value="6" /><span>6 人</span></label>
+          <label class="radio-option"><input type="radio" name="maxPlayers" value="7" /><span>7 人</span></label>
+          <label class="radio-option"><input type="radio" name="maxPlayers" value="8" /><span>8 人</span></label>
+          <label class="radio-option"><input type="radio" name="maxPlayers" value="9" /><span>9 人</span></label>
+          <label class="radio-option"><input type="radio" name="maxPlayers" value="10" /><span>10 人</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>房间类型</label>
+        <div class="radio-row" id="mode-radios">
+          <label class="radio-option"><input type="radio" name="mode" value="lucky" checked /><span>👑 欧皇杯</span></label>
+          <label class="radio-option"><input type="radio" name="mode" value="ghost" /><span>💀 黑鬼杯</span></label>
+        </div>
+        <p class="mode-tip" id="mode-tip">欧皇杯：每轮 1 颗骰子，3 轮总分最大获胜 · 连续 3 轮均为 1 点通杀</p>
+      </div>
+
+      <div class="form-group">
+        <label for="rounds-select">游戏轮次</label>
+        <select id="rounds-select" class="select"></select>
+      </div>
+
+      <button id="create-btn" class="btn-primary btn-block">🚀 创建房间</button>
+    </section>
+
+    <!-- 房间列表 -->
+    <section class="card list-card">
+      <h2>房间列表 <span class="hint" id="refresh-hint">每 2 秒自动刷新</span></h2>
+      <div class="table-wrap">
+        <table class="rooms-table">
+          <thead>
+            <tr>
+              <th>房间号</th>
+              <th>房主</th>
+              <th>人数</th>
+              <th>轮次</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="rooms-body"></tbody>
+        </table>
+      </div>
+      <p id="empty-tip" class="empty-tip" hidden>暂无房间，点击左侧「创建房间」开始第一局吧 🎲</p>
+    </section>
+  </main>
+
+  <script src="rooms.js?v=20261129-single-die"></script>
+</body>
+</html>

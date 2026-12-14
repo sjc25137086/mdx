@@ -1,0 +1,12 @@
+{
+  "name": "modaoxuan-arcade-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "魔道轩拳皇同人格斗的 WSS 中继，所有房间仅存内存",
+  "scripts": {
+    "start": "node relay.cjs"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "modaoxuan-guides",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": { "undici": "8.14.1" },
+  "scripts": { "start": "node server.cjs", "check": "node --check server.cjs && node --check public/common.js && node --check public/reader.js && node --check public/admin.js" },
+  "engines": { "node": ">=22" }
+}

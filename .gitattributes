@@ -1,0 +1,5 @@
+# 引擎、角色与发布清单依赖逐字节摘要；跨 Windows/Linux 克隆时禁止自动改换行。
+* -text
+
+# Linux 恢复脚本必须保持 LF，避免解释器识别失败。
+*.sh text eol=lf

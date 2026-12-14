@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>五子棋 · 魔道轩小屋</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #faf6ef; --wood: #8a6a4a; --wood-deep: #5b4233; --ink: #3e3127;
+    --board: #e8c98a; --line: #6b4a2f; --accent: #d9882a; --green: #2e9e5b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--ink); min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; padding: 20px 12px 40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a.home { position: fixed; top: 12px; left: 12px; font-size: 13px; color: var(--wood); text-decoration: none; background: #fff; border: 1px solid #e7dcc9; border-radius: 999px; padding: 6px 14px; box-shadow: 0 2px 8px rgba(91,66,51,.08); z-index: 10; }
+  h1 { font-size: 26px; letter-spacing: 1px; color: var(--wood-deep); margin: 4px 0 2px; }
+  .sub { font-size: 13px; color: #a08a6e; margin-bottom: 16px; }
+  button { font-size: 14px; font-weight: 600; color: #fff; background: var(--accent); border: none; border-radius: 999px; padding: 10px 20px; cursor: pointer; transition: transform .15s ease; }
+  button:hover { transform: translateY(-2px); }
+  button.ghost { background: #fff; color: var(--wood); border: 1px solid #e7dcc9; }
+  button.green { background: var(--green); }
+  button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  input { font-size: 15px; padding: 10px 14px; border: 1px solid #e7dcc9; border-radius: 12px; background: #fff; color: var(--ink); outline: none; letter-spacing: 1px; }
+  input:focus { border-color: var(--accent); }
+
+  .panel { background: #fff; border: 1px solid #e7dcc9; border-radius: 18px; padding: 22px; box-shadow: 0 10px 30px rgba(91,66,51,.1); width: min(560px, 94vw); display: flex; flex-direction: column; gap: 14px; }
+
+  /* 昵称 */
+  #nickScreen { align-items: center; text-align: center; }
+  #nickScreen input { width: 100%; text-align: center; }
+
+  /* 大厅 */
+  .create-row { display: flex; gap: 10px; }
+  .create-row input { flex: 1; }
+  .roomlist { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow-y: auto; }
+  .room {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border: 1px solid #efe6d4; border-radius: 14px; background: var(--bg); flex-wrap: wrap;
+  }
+  .room .info { flex: 1; min-width: 160px; }
+  .room .name { font-size: 15px; font-weight: 700; color: var(--wood-deep); }
+  .room .meta { font-size: 12px; color: #a08a6e; margin-top: 3px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #fff; border: 1px solid #e7dcc9; color: #a08a6e; }
+  .badge.playing { color: var(--accent); border-color: var(--accent); }
+  .badge.finished { color: #999; }
+  .empty { color: #b7a68c; text-align: center; padding: 20px 0; font-size: 14px; }
+
+  /* 游戏 */
+  .game { display: none; flex-direction: column; align-items: center; }
+  .game.show { display: flex; }
+  .room-info { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; justify-content: center; }
+  .room-info .rname { font-weight: 700; color: var(--wood-deep); font-size: 16px; }
+  .spec-flag { background: #eef; color: #667; border: 1px solid #ccd; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+  .statusbar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 15px; font-weight: 600; flex-wrap: wrap; justify-content: center; }
+  .turn { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #e7dcc9; border-radius: 999px; padding: 8px 16px; box-shadow: 0 2px 8px rgba(91,66,51,.08); }
+  .stone { width: 18px; height: 18px; border-radius: 50%; display: inline-block; box-shadow: inset -2px -2px 4px rgba(0,0,0,.25); }
+  .stone.black { background: radial-gradient(circle at 35% 35%, #666, #111); }
+  .stone.white { background: radial-gradient(circle at 35% 35%, #fff, #d8d2c4); border: 1px solid #bbb; }
+  .board-wrap { position: relative; }
+  canvas { background: var(--board); border-radius: 10px; box-shadow: 0 14px 40px rgba(91,66,51,.22), inset 0 0 0 2px #fff; display: block; cursor: pointer; touch-action: manipulation; width: min(560px, 94vw); height: auto; }
+  .overlay { position: absolute; inset: 0; border-radius: 10px; background: rgba(50,38,28,.55); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; backdrop-filter: blur(2px); }
+  .overlay.show { display: flex; }
+  .overlay .msg { font-size: 26px; font-weight: 800; letter-spacing: 2px; }
+  .hint { font-size: 12px; color: #a08a6e; margin-top: 12px; max-width: 460px; text-align: center; }
+  .oppleft { color: #c0392b; font-size: 14px; margin-top: 8px; }
+  .back-row { margin-top: 14px; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .room .name { font-size: 14px; }
+    .overlay .msg { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+  <a class="home" href="/">← 回小屋</a>
+  <h1>五子棋</h1>
+  <div class="sub">双人联机 · 房间列表 · 可围观</div>
+  <div class="oppleft" id="connectionStatus" role="status" style="display:none;"></div>
+
+  <!-- 昵称 -->
+  <div class="panel" id="nickScreen">
+    <label>先起个昵称吧</label>
+    <input id="nickInput" maxlength="12" placeholder="输入昵称" />
+    <button id="nickBtn">进入大厅</button>
+  </div>
+
+  <!-- 大厅 -->
+  <div class="panel" id="lobby" style="display:none;">
+    <div class="create-row">
+      <input id="roomNameInput" maxlength="12" placeholder="房间名（留空默认「你的昵称的房间」）" />
+      <button id="createBtn">创建</button>
+    </div>
+    <div class="roomlist" id="roomlist"></div>
+  </div>
+
+  <!-- 游戏 -->
+  <div class="game" id="game">
+    <div class="room-info">
+      <span class="rname" id="roomName"></span>
+      <span class="spec-flag" id="specFlag" style="display:none;">👀 观战中</span>
+    </div>
+    <div class="statusbar">
+      <div class="turn" id="turn">
+        <span class="stone black" id="turnStone"></span>
+        <span id="turnText">等待开始</span>
+      </div>
+    </div>
+    <div class="board-wrap">
+      <canvas id="board"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="msg" id="winMsg"></div>
+        <button id="againBtn">再来一局</button>
+      </div>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="oppleft" id="oppleft" style="display:none;"></div>
+    <div class="back-row"><button class="ghost" id="backBtn">← 返回大厅</button></div>
+  </div>
+
+<script>
+(() => {
+  const N = 15, CELL = 36, PAD = 28;
+  const size = PAD * 2 + CELL * (N - 1);
+  const cv = document.getElementById('board');
+  const ctx = cv.getContext('2d');
+  cv.width = cv.height = size;
+
+  let nickname = localStorage.getItem('gomoku_nick') || '';
+  let ws = null;
+  let myColor = 0;   // 0 观战, 1 黑, 2 白
+  let board = Array.from({ length: N }, () => new Array(N).fill(0));
+  let turn = 1, names = ['玩家1', '玩家2'], over = false, winner = null, draw = false;
+  let onlineCount = 0;
+  let roomId = null, inGame = false;
+  let connectionMode = 'play', connectionState = 'idle';
+  let reconnectTimer = null, joinTimer = null, reconnectAttempts = 0;
+  const MAX_RECONNECT_ATTEMPTS = 30, RECONNECT_DELAY = 2000;
+
+  const $ = (id) => document.getElementById(id);
+  const turnStone = $('turnStone'), turnText = $('turnText'), overlay = $('overlay'), winMsg = $('winMsg');
+
+  function px(i) { return PAD + i * CELL; }
+  function drawBoard() {
+    ctx.fillStyle = '#e8c98a'; ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = '#6b4a2f'; ctx.lineWidth = 1;
+    for (let i = 0; i < N; i++) {
+      ctx.beginPath(); ctx.moveTo(px(0), px(i)); ctx.lineTo(px(N-1), px(i)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px(i), px(0)); ctx.lineTo(px(i), px(N-1)); ctx.stroke();
+    }
+    ctx.fillStyle = '#6b4a2f';
+    [[3,3],[3,11],[11,3],[11,11],[7,7]].forEach(([r,c]) => { ctx.beginPath(); ctx.arc(px(c), px(r), 4, 0, Math.PI*2); ctx.fill(); });
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (board[r][c]) drawStone(c, r, board[r][c]);
+  }
+  function drawStone(c, r, color) {
+    const x = px(c), y = px(r);
+    const g = ctx.createRadialGradient(x-5, y-5, 2, x, y, CELL*0.5);
+    if (color === 1) { g.addColorStop(0, '#666'); g.addColorStop(1, '#0e0e0e'); }
+    else { g.addColorStop(0, '#fff'); g.addColorStop(1, '#d3ccbc'); }
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, CELL*0.44, 0, Math.PI*2); ctx.fill();
+    if (color === 2) { ctx.strokeStyle = '#c4bda9'; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  function updateTurn() {
+    turnStone.className = 'stone ' + (turn === 1 ? 'black' : 'white');
+    if (over) {
+      turnText.textContent = '对局已结束';
+      return;
+    }
+    if (myColor === 0) {
+      turnText.textContent = (names[0] || '黑方') + ' vs ' + (names[1] || '白方') + ' · 观战中';
+      return;
+    }
+    const me = myColor === 1 ? '黑' : '白', opp = myColor === 1 ? '白' : '黑';
+    if (onlineCount < 2) {
+      turnText.textContent = names.length < 2 ? '等待对手加入…' : '等待对手重连…';
+      return;
+    }
+    turnText.textContent = turn === myColor ? `轮到你（${me}）落子` : `等待对手（${opp}）落子`;
+  }
+  function showScreen(which) {
+    $('nickScreen').style.display = which === 'nick' ? 'flex' : 'none';
+    $('lobby').style.display = which === 'lobby' ? 'flex' : 'none';
+    $('game').classList.toggle('show', which === 'game');
+  }
+
+  // ===== 大厅：房间列表 =====
+  async function fetchRooms() {
+    try {
+      const r = await fetch('/api/gomoku/rooms');
+      const data = await r.json();
+      renderRooms(data.rooms || []);
+    } catch (e) { /* ignore */ }
+  }
+  function statusText(s) { return s === 'waiting' ? '等待中' : s === 'playing' ? '对局中' : '已结束'; }
+  function renderRooms(rooms) {
+    const el = $('roomlist');
+    if (!rooms.length) { el.innerHTML = '<div class="empty">暂无房间，点上方「创建」开一局吧 🎲</div>'; return; }
+    el.innerHTML = rooms.map(r => {
+      const pn = r.playerNames || [];
+      const onlineNames = r.onlinePlayerNames || [];
+      const canRejoin = pn.includes(nickname) && !onlineNames.includes(nickname);
+      // 断线座位仍属于原玩家；原玩家显示重连，新玩家只有真实空位时才能加入。
+      const btn = canRejoin
+        ? '<button class="green" data-act="join" data-id="'+r.id+'">重连</button>'
+        : r.status === 'finished'
+        ? '<button class="ghost" data-act="watch" data-id="'+r.id+'">观看</button>'
+        : r.playerCount < 2
+          ? '<button class="green" data-act="join" data-id="'+r.id+'">加入</button>'
+          : '<button data-act="watch" data-id="'+r.id+'">观战</button>';
+      const playerLine = pn.length === 2
+        ? '👤 黑 '+escapeHtml(pn[0])+' · 白 '+escapeHtml(pn[1])
+        : pn.length === 1
+          ? '👤 黑 '+escapeHtml(pn[0])+'（等对手）'
+          : '👤 等待中';
+      const sn = r.spectatorNames || [];
+      const specLine = sn.length ? '<span>👀 '+sn.map(escapeHtml).join('、')+'</span>' : '';
+      return '<div class="room">'
+        + '<div class="info"><div class="name">'+escapeHtml(r.name)+'</div>'
+        + '<div class="meta"><span class="badge '+(r.status)+'">'+statusText(r.status)+'</span>'
+        + '<span>'+playerLine+'</span>'+specLine+'</div></div>'
+        + btn + '</div>';
+    }).join('');
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  $('roomlist').addEventListener('click', (e) => {
+    if ($('createBtn').disabled) return;
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id, act = btn.dataset.act;
+    connect(id, act === 'watch' ? 'watch' : 'play');
+  });
+
+  $('createBtn').onclick = async () => {
+    const button = $('createBtn');
+    if (button.disabled) return;
+    // 提交期间锁住建房和房间选择，避免双击创建两间房或迟到的响应拉走玩家。
+    button.disabled = true;
+    button.textContent = '创建中…';
+    connectionStatus('');
+    const roomName = $('roomNameInput').value.trim();
+    try {
+      const response = await fetch('/api/gomoku/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nickname, roomName }),
+        signal: AbortSignal.timeout(8000),
+      });
+      const data = await response.json();
+      if (!response.ok || !data?.ok || !data.roomId) {
+        connectionStatus(data?.error || '创建房间失败，请重试。');
+        return;
+      }
+      connect(data.roomId, 'play');
+    } catch (error) {
+      connectionStatus('创建房间失败，请检查网络后重试。');
+    } finally {
+      button.disabled = false;
+      button.textContent = '创建';
+    }
+  };
+
+  // ===== 连接房间 =====
+  function connectionStatus(text) {
+    $('connectionStatus').textContent = text;
+    $('connectionStatus').style.display = text ? 'block' : 'none';
+    updateRematch();
+  }
+  function updateRematch() {
+    const button = $('againBtn');
+    button.style.display = over && myColor !== 0 ? 'inline-block' : 'none';
+    button.disabled = connectionState !== 'connected' || onlineCount < 2;
+  }
+  function disconnect() {
+    // 主动返回大厅或切换房间时先撤销当前连接身份，旧回调和重试不能把用户拉回棋局。
+    clearTimeout(reconnectTimer); reconnectTimer = null;
+    clearTimeout(joinTimer); joinTimer = null;
+    const previous = ws;
+    ws = null; roomId = null; inGame = false;
+    connectionState = 'idle'; reconnectAttempts = 0;
+    if (previous) previous.close();
+  }
+  function returnToLobby(message) {
+    disconnect();
+    showScreen('lobby');
+    connectionStatus(message);
+    fetchRooms();
+  }
+  function retryConnection() {
+    if (!roomId || connectionState === 'idle') return;
+    if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+      returnToLobby('连接暂时无法恢复，请在大厅重新加入或创建房间。');
+      return;
+    }
+    reconnectAttempts++;
+    connectionState = 'reconnecting';
+    connectionStatus(`连接已断开，正在重连（${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS}）…`);
+    reconnectTimer = setTimeout(() => { reconnectTimer = null; openConnection(); }, RECONNECT_DELAY);
+  }
+  function connect(id, mode) {
+    disconnect();
+    roomId = id;
+    connectionMode = mode;
+    connectionState = 'connecting';
+    connectionStatus('正在连接房间…');
+    openConnection();
+  }
+  function openConnection() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    let socket;
+    try {
+      socket = new WebSocket(`${proto}://${location.host}/gomoku/ws?roomId=${encodeURIComponent(roomId)}&nickname=${encodeURIComponent(nickname)}&mode=${connectionMode}`);
+    } catch (error) {
+      retryConnection();
+      return;
+    }
+    ws = socket;
+    // 只处理当前连接，防止切换房间后旧连接的消息或迟到 close 覆盖新状态。
+    socket.onmessage = ev => { if (ws === socket) onMessage(ev); };
+    socket.onclose = () => {
+      if (ws !== socket) return;
+      ws = null;
+      clearTimeout(joinTimer); joinTimer = null;
+      retryConnection();
+    };
+    socket.onerror = () => { if (ws === socket) socket.close(); };
+    // 收到 joined 才认为恢复成功；只有 TCP/WS 握手成功不足以证明座位已恢复。
+    joinTimer = setTimeout(() => {
+      if (ws === socket && connectionState !== 'connected') socket.close();
+    }, 5000);
+  }
+  function sendMessage(message) {
+    if (connectionState !== 'connected' || !ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(JSON.stringify(message));
+  }
+
+  function onMessage(ev) {
+    let m; try { m = JSON.parse(ev.data); } catch { return; }
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+    switch (m.type) {
+      case 'joined':
+        clearTimeout(joinTimer); joinTimer = null;
+        connectionState = 'connected'; reconnectAttempts = 0;
+        connectionStatus('');
+        myColor = m.color || 0;
+        names = m.names || ['玩家1', '玩家2'];
+        onlineCount = m.onlineCount ?? names.length;
+        board = m.board; turn = m.turn; over = m.over; winner = m.winner; draw = m.draw;
+        $('roomName').textContent = m.name || '';
+        $('specFlag').style.display = myColor === 0 ? 'inline-block' : 'none';
+        inGame = true;
+        showScreen('game');
+        $('oppleft').style.display = 'none';
+        // 已结束的棋局不会再收到落子消息，加入快照要直接还原胜负或和棋。
+        updateResult();
+        updateTurn(); drawBoard();
+        break;
+      case 'start':
+        names = m.names || names;
+        onlineCount = m.onlineCount ?? names.length;
+        board = m.board || board; turn = m.turn; over = false; winner = null; draw = false;
+        updateResult();
+        updateTurn(); drawBoard();
+        break;
+      case 'move':
+        board[m.y][m.x] = m.color; turn = m.turn; over = m.over; winner = m.winner; draw = m.draw;
+        drawBoard(); updateTurn();
+        updateResult();
+        break;
+      case 'restart':
+        board = m.board || Array.from({ length: N }, () => new Array(N).fill(0));
+        turn = m.turn; over = false; winner = null; draw = false;
+        updateResult();
+        updateTurn(); drawBoard();
+        break;
+      case 'opponent_left':
+        onlineCount = m.onlineCount ?? 1;
+        $('oppleft').textContent = '对手已离开（房间保留，可等其重连）';
+        $('oppleft').style.display = 'block';
+        updateTurn();
+        updateRematch();
+        break;
+      case 'player_back':
+        onlineCount = m.onlineCount ?? names.length;
+        if (onlineCount === 2) $('oppleft').style.display = 'none';
+        updateTurn();
+        updateRematch();
+        break;
+      case 'error':
+        if (connectionState === 'connected') {
+          connectionStatus(m.message || '操作失败，请重试。');
+          break;
+        }
+        if (connectionState === 'reconnecting' && m.message === '该昵称已在房间中') {
+          // 网络中断后服务端可能尚在等待旧连接心跳超时，保留座位并稍后再试。
+          if (ws) ws.close();
+          break;
+        }
+        // 房间过期、满员等明确拒绝停止自动重试，返回大厅给出可操作的提示。
+        returnToLobby(m.message || '无法加入房间，请重试。');
+        break;
+    }
+  }
+
+  function updateResult() {
+    overlay.classList.toggle('show', over);
+    updateRematch();
+    if (!over) return;
+    if (draw) winMsg.textContent = '平局';
+    else if (winner === myColor) winMsg.textContent = '你赢了！';
+    else if (myColor === 0) winMsg.textContent = (winner === 1 ? names[0] : names[1]) + ' 获胜！';
+    else winMsg.textContent = '对手赢了';
+  }
+
+  cv.addEventListener('click', (e) => {
+    if (!inGame || connectionState !== 'connected' || onlineCount < 2 || over || myColor === 0 || turn !== myColor) return;
+    const rect = cv.getBoundingClientRect();
+    const scale = cv.width / rect.width;
+    const mx = (e.clientX - rect.left) * scale, my = (e.clientY - rect.top) * scale;
+    const c = Math.round((mx - PAD) / CELL), r = Math.round((my - PAD) / CELL);
+    if (c < 0 || c >= N || r < 0 || r >= N) return;
+    if (board[r][c] !== 0) return;
+    sendMessage({ type: 'move', x: c, y: r });
+  });
+
+  $('againBtn').onclick = () => {
+    if (over && myColor !== 0 && onlineCount === 2) sendMessage({ type: 'restart' });
+  };
+  $('backBtn').onclick = () => { disconnect(); connectionStatus(''); showScreen('lobby'); fetchRooms(); };
+
+  // ===== 启动 =====
+  $('nickBtn').onclick = () => {
+    const n = $('nickInput').value.trim();
+    if (!n) return alert('请输入昵称');
+    nickname = n; localStorage.setItem('gomoku_nick', n);
+    showScreen('lobby'); fetchRooms();
+  };
+  $('nickInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('nickBtn').click(); });
+
+  if (nickname) { $('nickInput').value = nickname; showScreen('lobby'); fetchRooms(); }
+  else showScreen('nick');
+
+  setInterval(fetchRooms, 2000);
+})();
+</script>
+</body>
+</html>

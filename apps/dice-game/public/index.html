@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎲 掷骰子 - 创建昵称</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="page-index">
+  <main class="index-card card">
+    <div class="dice-logo">
+      <div class="die" data-face="5"></div>
+      <div class="die" data-face="3"></div>
+    </div>
+
+    <h1>🎲 掷骰子</h1>
+    <p class="subtitle">创建你的昵称，加入房间与好友对战</p>
+
+    <input
+      id="nickname-input"
+      class="text-input"
+      type="text"
+      placeholder="请输入昵称（最多 12 个字符）"
+      maxlength="12"
+      autocomplete="off"
+    />
+    <p id="error-tip" class="error-tip" hidden></p>
+
+    <button id="enter-btn" class="btn-primary btn-block">进入游戏 →</button>
+
+    <p class="rules-tip">
+      玩法：创建/加入房间 → 全员准备后开始 → 每轮掷一次骰子，
+      <br />所有轮次总分最高者获胜 🏆
+    </p>
+  </main>
+
+  <script src="index.js?v=20261129-nickname"></script>
+</body>
+</html>

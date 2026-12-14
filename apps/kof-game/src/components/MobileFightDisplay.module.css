@@ -1,0 +1,41 @@
+.display {
+  position: fixed;
+  z-index: 201;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.portrait {
+  /* 竖屏画面下方保留原 START/ESC 与退出按钮一行，提示使用中间空白区域。 */
+  top: calc(var(--engine-screen-bottom, 0px) + 58px);
+  left: 16px;
+  right: 16px;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 12px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.portrait strong { display: block; font-size: 15px; }
+.portrait p { margin: 4px 0 8px; }
+.portrait button { width: 100%; min-height: 44px; }
+.portrait p:last-child { margin-bottom: 0; }
+
+.landscape {
+  /* 放在两侧虚拟按键之间；进入全屏后自动收起，不挡住中央计时器。 */
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 40vw;
+}
+
+.landscape button { min-height: 44px; white-space: nowrap; }
+.landscape p { background: var(--paper); padding: 8px; }
+
+:global(html.phone-landscape) .landscape button {
+  /* 菜单根节点缩放为 0.7 时仍保留实际 44px 的触摸高度。 */
+  min-height: calc(44px / 0.7);
+}

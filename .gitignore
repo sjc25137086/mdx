@@ -1,0 +1,77 @@
+# 私钥、服务器快照与包含证书的部署产物
+/secrets/
+/backups/
+/dist/
+/photos/
+/apps/site/gallery/poster-*.png
+/apps/site/gallery/poster-*-preview.jpg
+
+# 安装目录与运行数据
+node_modules/
+data/
+# 格斗引擎的规则与界面资源需要版本管理；该路径不含玩家运行数据。
+!apps/kof-game/public/game/engine-fs/file/data/
+!apps/kof-game/public/game/engine-fs/file/data/**
+logs/
+*.log
+.env
+.env.*
+!.env.example
+
+# 本机缓存
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+
+# 浏览器验证记录与本机生成内容不参与跨电脑同步。
+.playwright-cli/
+playwright-report/
+test-results/
+.DS_Store
+*.tsbuildinfo
+
+# 即使凭据或运行数据被误放到其他目录，也不能随源码上传。
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.db
+*.sqlite
+*.sqlite3
+auth.json
+players.json
+
+# 本机运维记录、站点配置及发布产物
+/.local/
+/.tmp_deploy*
+*.bundle
+*.local.json
+*.local.toml
+*.local.js
+*.env
+*.pem.*
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+**/.dev.vars
+**/.wrangler/
+/AGENTS.md
+/deploy
+/docs/operations.md
+/docs/records
+/docs/guides
+/scripts/deploy-*.py
+/scripts/build-restore.py
+/scripts/restore.sh
+/apps/site/resources/downloads
+/apps/site/resources/manifest.json
+/apps/kof-game/public/game/netrelay-url.txt
+/apps/kof-game/netrelay/cloudflare/wrangler.toml
+/apps/kof-game/AGENT.md
+/apps/kof-game/AGENTS.md
+/apps/kof-game/PROGRESS.md
+/apps/kof-game/FINDINGS.md

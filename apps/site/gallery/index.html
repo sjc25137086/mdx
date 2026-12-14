@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="魔道轩小屋的海报图库。">
+<title>图库 · 魔道轩小屋</title>
+<link rel="icon" href="/favicon-32.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #faf6ef; color: #3e3127; font: 16px/1.7 system-ui, "Microsoft YaHei", sans-serif; }
+  header { background: #fffdf8; border-bottom: 1px solid #e7dcc9; }
+  nav, main { max-width: 1120px; margin: auto; padding: 0 24px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; min-height: 64px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; color: #5b4233; }
+  nav a:first-child { font-weight: 700; }
+  a:focus-visible { outline: 3px solid #5b4233; outline-offset: 4px; }
+  main { padding-top: 26px; padding-bottom: 54px; }
+  h1 { margin: 0 0 20px; font-size: clamp(28px, 4vw, 38px); color: #5b4233; }
+  .posters { column-count: 2; column-gap: 20px; }
+  figure { display: inline-block; width: 100%; break-inside: avoid; margin: 0 0 20px; padding: 12px; background: #fffdf8; border: 1px solid #e7dcc9; border-radius: 16px; box-shadow: 0 10px 30px rgba(91, 66, 51, .10); }
+  figure a { display: block; border-radius: 10px; }
+  img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  figcaption { padding: 10px 2px 2px; color: #5b4233; font-weight: 600; }
+  @media (max-width: 640px) {
+    nav, main { padding-left: 16px; padding-right: 16px; }
+    .posters { column-count: 1; }
+  }
+</style>
+<script src="gallery.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="主导航">
+      <a href="/">魔道轩小屋</a>
+      <a href="/resources/">资源区</a>
+    </nav>
+  </header>
+  <main>
+    <h1>图库</h1>
+    <p id="gallery-status" role="status">正在加载图片…</p>
+    <div class="posters" id="posters"></div>
+  </main>
+</body>
+</html>

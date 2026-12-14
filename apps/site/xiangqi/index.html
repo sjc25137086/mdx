@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="魔道轩中国象棋，邀好友联机对弈，也可同屏切磋、观看棋局。">
+<title>中国象棋 · 魔道轩</title>
+<link rel="icon" href="/favicon-32.png" type="image/png">
+<link rel="stylesheet" href="/xiangqi/style.css">
+<script src="/api/xiangqi/rules.js" defer></script>
+<script src="/xiangqi/game.js" defer></script>
+</head>
+<body>
+<main>
+  <header><a href="/">返回小屋</a><span>魔道轩 · 棋室</span></header>
+  <div class="heading"><div><p class="eyebrow">楚河汉界 · 棋逢对手</p><h1>中国象棋</h1></div><span class="seal" aria-hidden="true">弈</span></div>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <section id="lobby" class="lobby">
+    <div class="panel"><h2>邀好友来一局</h2><p class="muted">红方先行，房间内实时同步。无需注册。</p>
+      <form id="createForm"><label for="nickname">你的昵称</label><input id="nickname" maxlength="12" required autocomplete="nickname" placeholder="输入昵称">
+      <label for="roomName">房间名称（选填）</label><input id="roomName" maxlength="24" placeholder="给这盘棋起个名字">
+      <button id="createBtn" type="submit">创建联机房间</button></form>
+      <button id="localBtn" class="secondary">同屏双人对弈</button>
+      <p class="muted small">同屏模式由两人轮流操作，不含电脑对手。</p>
+    </div>
+    <div class="panel"><div class="row"><h2>在线棋局</h2><button id="refreshBtn" class="secondary">刷新</button></div><div id="rooms" aria-live="polite">正在读取房间…</div></div>
+  </section>
+  <section id="match" hidden>
+    <div class="match-layout"><div class="board-panel">
+      <div class="row player-bar"><strong id="topPlayer">黑方</strong><span id="roomLabel"></span></div>
+      <div id="board" role="group" aria-label="象棋棋盘"></div>
+      <div class="row player-bar"><strong id="bottomPlayer">红方</strong><span id="identity"></span></div>
+    </div><aside class="panel match-info"><p class="eyebrow">当前棋局</p><h2 id="status" aria-live="polite"></h2><p id="detail" class="muted"></p>
+      <div class="actions"><button id="restartBtn" hidden>再来一局</button><button id="resignBtn" class="secondary">认输</button><button id="retryBtn" class="secondary" hidden>重新连接</button><button id="copyBtn" class="secondary">复制邀请链接</button><button id="leaveBtn" class="secondary">返回大厅</button></div>
+      <p class="muted small">点选己方棋子，再点目标位置。标记为可走位置，末步以边框提示。</p>
+    </aside></div>
+  </section>
+  <details class="panel rules"><summary>玩法与房间说明</summary><p>红先黑后。支持蹩马腿、塞象眼、炮隔子吃子、兵卒过河、九宫限制、将帅不得照面；不能送将，必须应将。无合法走法判负，包括困毙。</p><p>休闲和棋规则：相同局面（含行棋方）出现三次，或连续120个半回合未吃子，自动和棋；不采用赛事长将、长捉裁定。无计时、悔棋和电脑对手。</p><p>两位玩家在线后才能行棋。断线自动重连，座位凭本浏览器保存的令牌恢复；不要将令牌分享给他人。全员离开约两分钟后回收房间，服务重启后棋局不保留。结束后可再来一局。</p></details>
+</main>
+</body></html>
